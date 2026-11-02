@@ -1,0 +1,32 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Iniciar NEWBUS (npm start)",
+			"type": "npm",
+			"script": "start",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"detail": "Inicia o servidor Node.js Express do NEWBUS"
+		},
+		{
+			"label": "sqlproj: Build trabalho",
+			"type": "process",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"c:/Users/Administrator/Documents/NEWBUS_projetc/trabalho/trabalho.sqlproj"
+			],
+			"problemMatcher": "$sqlproj-problem-matcher",
+			"isBackground": true,
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"detail": "Builds the trabalho SQL project"
+		}
+	]
+}

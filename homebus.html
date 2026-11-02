@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWBUS - Passagens de Ônibus, Horários e Formas de Pagamento</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <a href="homebus.html" class="logo">🚌 NEWBUS</a>
+            <div class="nav-links" id="navLinks">
+                <a href="homebus.html" class="nav-btn">Início</a>
+                <a href="#destinosPopulares" class="nav-btn">Locais e Valores</a>
+                <a href="#quadroHorarios" class="nav-btn">Horários</a>
+                <a href="#formasPagamento" class="nav-btn">Pagamentos</a>
+                <a href="login.html" class="nav-btn" id="btnLogin">Entrar</a>
+                <a href="cadastro.html" class="nav-btn primary" id="btnCadastro">Cadastrar</a>
+                <span class="user-badge" id="userBadge" style="display: none;"></span>
+                <button class="nav-btn" id="btnLogout" style="display: none;" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Banner Principal com Formulário de Busca -->
+        <section class="hero-banner">
+            <h1>VIAJE COM SEGURANÇA, CONFORTO E ECONOMIA</h1>
+            <p>Consulte horários, compare valores e pague com PIX (5% OFF), Cartão em até 12x ou Boleto</p>
+            
+            <form class="search-form" id="formBusca" onsubmit="executarBusca(event)">
+                <div class="search-field">
+                    <label for="selectOrigem">Origem:</label>
+                    <select id="selectOrigem">
+                        <option value="">Todas as origens</option>
+                        <option value="João Pessoa">João Pessoa - PB</option>
+                        <option value="Campina Grande">Campina Grande - PB</option>
+                        <option value="Recife">Recife - PE</option>
+                        <option value="Natal">Natal - RN</option>
+                        <option value="Patos">Patos - PB</option>
+                        <option value="Sousa">Sousa - PB</option>
+                        <option value="Caruaru">Caruaru - PE</option>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <label for="selectDestino">Destino:</label>
+                    <select id="selectDestino">
+                        <option value="">Todos os destinos</option>
+                        <option value="Campina Grande">Campina Grande - PB</option>
+                        <option value="João Pessoa">João Pessoa - PB</option>
+                        <option value="Recife">Recife - PE</option>
+                        <option value="Natal">Natal - RN</option>
+                        <option value="Patos">Patos - PB</option>
+                        <option value="Sousa">Sousa - PB</option>
+                        <option value="Caruaru">Caruaru - PE</option>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <label for="campoData">Data da Viagem:</label>
+                    <input type="date" id="campoData">
+                </div>
+
+                <button type="submit" class="btn-search">🔍 Buscar Viagens</button>
+            </form>
+        </section>
+
+        <!-- Seção 1: Opções de Locais e Valores Mais Procurados -->
+        <section class="popular-section" id="destinosPopulares">
+            <h2 class="section-title">🌟 Destinos Mais Procurados e Valores Promocionais</h2>
+            <p style="color: #64748b; margin-top: -1rem; margin-bottom: 1.2rem;">
+                Clique em uma das rotas abaixo para filtrar automaticamente os horários e passagens disponíveis:
+            </p>
+            
+            <div class="popular-grid">
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Campina Grande')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Campina Grande</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 1h 40m de viagem</span>
+                            <span>📅 Saídas diárias</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 32,00</div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Recife')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Recife</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 10m de viagem</span>
+                            <span>📅 Saídas a cada 1 hora</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 46,00</div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Natal')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Natal</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 50m de viagem</span>
+                            <span>📅 Manhã, Tarde e Noite</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 55,00</div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Campina Grande', 'Patos')">
+                    <div>
+                        <div class="popular-route">Campina Grande ➔ Patos</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 30m de viagem</span>
+                            <span>📅 Ônibus Direto</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 42,00</div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Sousa')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Sousa (Sertão)</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 6h 15m de viagem</span>
+                            <span>📅 Opção Leito Cama</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 89,00</div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Campina Grande', 'Caruaru')">
+                    <div>
+                        <div class="popular-route">Campina Grande ➔ Caruaru</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 00m de viagem</span>
+                            <span>📅 Linha Regional</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 35,00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 2: Filtros Interativos por Horário e Faixa de Valor -->
+        <div class="filters-container">
+            <!-- Filtro de Turno / Horário -->
+            <div class="filters-row">
+                <span class="filters-label">⏰ Horário:</span>
+                <button type="button" class="pill-btn active" onclick="filtrarPorTurno('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('manha', this)">🌅 Manhã (05h - 12h)</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('tarde', this)">☀️ Tarde (12h - 18h)</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('noite', this)">🌙 Noite (18h - 24h)</button>
+            </div>
+
+            <!-- Filtro de Preço e Ordenação -->
+            <div class="filters-row">
+                <span class="filters-label">💰 Valor:</span>
+                <button type="button" class="pill-btn active" onclick="filtrarPorPreco('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('ate40', this)">Até R$ 40</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('40a60', this)">R$ 40 a R$ 60</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('acima60', this)">R$ 60+</button>
+
+                <select class="sort-select" onchange="ordenarViagens(this.value)">
+                    <option value="preco-asc">Menor Preço ⬆</option>
+                    <option value="preco-desc">Maior Preço ⬇</option>
+                    <option value="horario-asc">Horário mais cedo ⏰</option>
+                    <option value="horario-desc">Horário mais tarde ⏰</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Seção 3: Listagem de Viagens Disponíveis -->
+        <h2 class="section-title">🚌 Passagens e Viagens Disponíveis</h2>
+        <div id="statusCarregamento" style="text-align: center; padding: 2rem; color: #64748b;">
+            Carregando opções de viagens...
+        </div>
+        <div class="trips-grid" id="listaViagens"></div>
+
+        <!-- Seção 4: Formas de Pagamento Aceitas -->
+        <section class="payment-showcase-section" id="formasPagamento">
+            <h2 class="section-title">💳 Formas de Pagamento Rápidas e Seguras</h2>
+            <p style="color: #64748b; margin-top: -1rem;">
+                Escolha a forma que melhor se adapta à sua viagem. Todas as transações contam com criptografia de ponta a ponta:
+            </p>
+
+            <div class="payment-cards-grid">
+                <!-- PIX -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">💠</span>
+                            <div>
+                                <div class="payment-card-title">PIX Instantâneo</div>
+                                <span class="payment-card-badge badge-pix">5% de Desconto</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Aprovação imediata em qualquer dia e horário. Copie o código ou escaneie o QR Code no app do seu banco.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Confirmação em menos de 10 segundos</li>
+                        <li>✅ 5% de desconto automático no valor da passagem</li>
+                        <li>✅ Bilhete digital emitido na hora no celular</li>
+                    </ul>
+                </div>
+
+                <!-- Cartão de Crédito -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">💳</span>
+                            <div>
+                                <div class="payment-card-title">Cartão de Crédito</div>
+                                <span class="payment-card-badge badge-card">Em até 12x</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Parcele sua viagem com total flexibilidade. Aceitamos as principais bandeiras nacionais e internacionais.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Aceita Visa, Mastercard, Elo, Hipercard e Amex</li>
+                        <li>✅ Parcelamento flexível em até 12 vezes</li>
+                        <li>✅ Liberação imediata e segurança antifraude</li>
+                    </ul>
+                </div>
+
+                <!-- Boleto Bancário -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">📄</span>
+                            <div>
+                                <div class="payment-card-title">Boleto Bancário</div>
+                                <span class="payment-card-badge badge-boleto">Sem conta em banco</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Pague em qualquer agência bancária, casa lotérica ou aplicativo. Vencimento com prazo seguro para sua viagem.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Não precisa ter cartão de crédito</li>
+                        <li>✅ Pague em lotéricas, correspondentes ou internet banking</li>
+                        <li>✅ Código de barras gerado na hora com linha digitável</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 5: Quadro Geral de Horários e Frequências -->
+        <section class="schedule-section" id="quadroHorarios">
+            <h2 class="section-title">📋 Quadro Geral de Horários e Partidas Frequentes</h2>
+            <p style="color: #64748b;">Confira os horários habituais e tempos médios de percurso das principais linhas:</p>
+
+            <div class="table-responsive">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Linha / Rota</th>
+                            <th>Empresa</th>
+                            <th>Tipo de Ônibus</th>
+                            <th>Primeira Saída</th>
+                            <th>Última Saída</th>
+                            <th>Duração Média</th>
+                            <th>Valor Base</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Campina Grande</strong></td>
+                            <td>Expresso Paraibano</td>
+                            <td><span class="schedule-badge">Convencional / Executivo</span></td>
+                            <td>06:00</td>
+                            <td>20:30</td>
+                            <td>~1h 45m</td>
+                            <td><strong>R$ 32,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Campina Grande ➔ João Pessoa</strong></td>
+                            <td>Viação Nordeste</td>
+                            <td><span class="schedule-badge">Executivo / Semi-Leito</span></td>
+                            <td>05:30</td>
+                            <td>21:15</td>
+                            <td>~1h 40m</td>
+                            <td><strong>R$ 38,50</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Recife</strong></td>
+                            <td>Progresso Viagens</td>
+                            <td><span class="schedule-badge">Executivo / Leito</span></td>
+                            <td>06:30</td>
+                            <td>19:30</td>
+                            <td>~2h 10m</td>
+                            <td><strong>R$ 46,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Natal</strong></td>
+                            <td>Guanabara Linhas</td>
+                            <td><span class="schedule-badge">Semi-Leito</span></td>
+                            <td>07:00</td>
+                            <td>18:30</td>
+                            <td>~2h 50m</td>
+                            <td><strong>R$ 55,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Campina Grande ➔ Patos</strong></td>
+                            <td>Viação Rio Tinto</td>
+                            <td><span class="schedule-badge">Convencional</span></td>
+                            <td>08:00</td>
+                            <td>17:30</td>
+                            <td>~2h 30m</td>
+                            <td><strong>R$ 42,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Sousa</strong></td>
+                            <td>Expresso Guanabara</td>
+                            <td><span class="schedule-badge">Leito Cama</span></td>
+                            <td>21:00</td>
+                            <td>23:00</td>
+                            <td>~6h 15m</td>
+                            <td><strong>R$ 89,00</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seção 6: Benefícios da NEWBUS -->
+        <section class="features-section">
+            <div class="feature-box">
+                <div class="feature-icon">📱</div>
+                <h4>100% Digital</h4>
+                <p>Embarque fácil apresentando apenas seu bilhete digital e documento com foto no celular.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">💰</div>
+                <h4>Melhor Preço Garantido</h4>
+                <p>Rotas e horários pelo menor valor da região Nordeste, sem taxas escondidas.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🛡️</div>
+                <h4>Viagem Segura</h4>
+                <p>Empresas credenciadas, frotas revisadas e rastreadas com seguro de viagem incluso.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🔄</div>
+                <h4>Cancelamento Fácil</h4>
+                <p>Cancele ou remarque sua passagem com antecedência direto no painel do sistema.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL DE CHECKOUT E FORMAS DE PAGAMENTO -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="modalCheckout" style="display: none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>🎫 Reservar Passagem & Pagamento</h3>
+                <button type="button" class="modal-close-btn" onclick="fecharModalCheckout()">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalCheckoutBody">
+                <!-- Resumo da Viagem Selecionada -->
+                <div class="modal-trip-summary">
+                    <h4 id="modalTripRoute">João Pessoa ➔ Campina Grande</h4>
+                    <div class="modal-trip-details-grid">
+                        <div>🏢 Empresa: <strong id="modalTripCompany">Expresso Paraibano</strong></div>
+                        <div>📅 Data: <strong id="modalTripDate">01/11/2026</strong></div>
+                        <div>⏰ Horário: <strong id="modalTripTime">14:00</strong></div>
+                        <div>💺 Tipo: <strong id="modalTripType">Executivo</strong></div>
+                    </div>
+                    <div class="modal-price-highlight">
+                        <span>Valor da Passagem:</span>
+                        <span id="modalTripPrice">R$ 38,50</span>
+                    </div>
+                </div>
+
+                <!-- Formulário com Dados do Passageiro -->
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 0.4rem;">
+                        👤 Dados do Passageiro:
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.6rem;">
+                        <input type="text" id="passNome" placeholder="Nome Completo" required style="padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        <input type="text" id="passCpf" placeholder="CPF (000.000.000-00)" required style="padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    </div>
+                    <input type="email" id="passEmail" placeholder="E-mail para envio do bilhete" required style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+
+                <!-- Seletor de Formas de Pagamento -->
+                <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 0.4rem;">
+                    💳 Escolha a Forma de Pagamento:
+                </label>
+                <div class="payment-tabs">
+                    <button type="button" class="payment-tab-btn active" id="tabBtnPix" onclick="selecionarMetodoPagamento('PIX')">
+                        💠 PIX (5% OFF)
+                    </button>
+                    <button type="button" class="payment-tab-btn" id="tabBtnCartao" onclick="selecionarMetodoPagamento('CARTAO')">
+                        💳 Cartão de Crédito
+                    </button>
+                    <button type="button" class="payment-tab-btn" id="tabBtnBoleto" onclick="selecionarMetodoPagamento('BOLETO')">
+                        📄 Boleto Bancário
+                    </button>
+                </div>
+
+                <!-- Painel 1: PIX -->
+                <div class="payment-panel active" id="panelPix">
+                    <div class="pix-content">
+                        <span class="pix-badge-promo">🎉 Desconto aplicado: 5% OFF</span>
+                        <div style="margin-bottom: 0.8rem; font-size: 1.1rem; color: #15803d; font-weight: 800;">
+                            Total com Desconto: <span id="pixValorFinal">R$ 36,58</span>
+                        </div>
+                        
+                        <div class="pix-qr-image">
+                            <!-- QR Code SVG ilustrativo -->
+                            <svg width="140" height="140" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" fill="#ffffff"/>
+                                <path d="M10 10h30v30H10zm5 5v20h20V15zm50-5h30v30H60zm5 5v20h20V15zM10 60h30v30H10zm5 5v20h20V65zm50 0h10v10H65zm15 0h10v10H80zm-15 15h10v15H65zm15 10h10v10H80zm-40-30h10v10H40zm10 10h10v10H50zm-10 10h10v10H40zm10 10h10v10H50z" fill="#0f172a"/>
+                                <rect x="20" y="20" width="10" height="10" fill="#028090"/>
+                                <rect x="70" y="20" width="10" height="10" fill="#028090"/>
+                                <rect x="20" y="70" width="10" height="10" fill="#028090"/>
+                            </svg>
+                        </div>
+
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">
+                            Escaneie o QR Code acima ou use a chave Copia e Cola:
+                        </p>
+                        
+                        <div class="pix-code-box" id="pixCodeText">
+                            00020126580014br.gov.bcb.pix0136newbus-pagamentos-2026-paraiba5204000053039865802BR5925NEWBUS VIAGENS E TURISMO6009JOAO PESSOA62070503***6304A1B2
+                        </div>
+
+                        <button type="button" class="btn-copy-pix" onclick="copiarChavePix()">
+                            📋 Copiar Código PIX
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel 2: Cartão de Crédito -->
+                <div class="payment-panel" id="panelCartao">
+                    <div class="card-form-grid">
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Número do Cartão:</label>
+                            <input type="text" id="cartaoNumero" placeholder="0000 0000 0000 0000" maxlength="19" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Nome Impresso no Cartão:</label>
+                            <input type="text" id="cartaoNome" placeholder="Ex: YAN J SILVA" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Validade:</label>
+                            <input type="text" id="cartaoValidade" placeholder="MM/AA" maxlength="5" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">CVV:</label>
+                            <input type="text" id="cartaoCvv" placeholder="123" maxlength="4" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Parcelamento:</label>
+                            <select id="cartaoParcelas" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                <option value="1">1x à vista (sem juros)</option>
+                                <option value="2">2x sem juros</option>
+                                <option value="3">3x sem juros</option>
+                                <option value="6">6x com juros</option>
+                                <option value="12">12x com juros</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel 3: Boleto Bancário -->
+                <div class="payment-panel" id="panelBoleto">
+                    <div class="boleto-content">
+                        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 0.5rem;">
+                            O boleto será emitido com prazo de vencimento de <strong>3 dias úteis</strong>:
+                        </p>
+                        <div class="barcode-simulated" id="boletoCodigoBarras">
+                            34191.79001 01043.510047 91020.150008 4 99120000003850
+                        </div>
+                        <p style="font-size: 0.8rem; color: #64748b;">
+                            Você pode pagar pelo Internet Banking do seu banco ou imprimir e pagar em qualquer lotérica.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botão de Ação -->
+                <button type="button" class="btn-submit" id="btnConfirmarPagamento" onclick="processarReservaEPagamento()">
+                    ✅ Confirmar Pagamento e Emitir Bilhete
+                </button>
+            </div>
+
+            <!-- Tela de Bilhete Confirmado (Exibida após pagamento) -->
+            <div class="modal-body" id="modalTicketSuccess" style="display: none;">
+                <div style="text-align: center; margin-bottom: 1.2rem;">
+                    <span style="font-size: 3rem;">🎉</span>
+                    <h3 style="color: #15803d; margin: 0.5rem 0;">Pagamento Confirmado com Sucesso!</h3>
+                    <p style="color: #64748b;">Seu bilhete de viagem NEWBUS foi emitido e enviado por e-mail.</p>
+                </div>
+
+                <div class="ticket-receipt" id="ticketReceiptContent">
+                    <!-- Conteúdo gerado dinamicamente -->
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 0.8rem;">
+                    <button type="button" class="btn-submit" onclick="window.print()" style="background: #028090;">
+                        🖨️ Imprimir Bilhete
+                    </button>
+                    <button type="button" class="btn-submit" onclick="fecharModalCheckout()">
+                        Concluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 NEWBUS - Conectando cidades e pessoas. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        let todasViagens = [];
+        let viagensFiltradas = [];
+        let filtroTurnoAtual = 'todos';
+        let filtroPrecoAtual = 'todos';
+        let ordenacaoAtual = 'preco-asc';
+        let viagemSelecionada = null;
+        let metodoPagamentoAtual = 'PIX';
+
+        const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3333'))
+            ? 'http://localhost:3333'
+            : '';
+
+        // Verifica estado do usuário logado
+        function verificarUsuario() {
+            const userJson = localStorage.getItem('newbus_user');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnCadastro = document.getElementById('btnCadastro');
+            const userBadge = document.getElementById('userBadge');
+            const btnLogout = document.getElementById('btnLogout');
+
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                btnLogin.style.display = 'none';
+                btnCadastro.style.display = 'none';
+                userBadge.style.display = 'inline-block';
+                userBadge.textContent = `Olá, ${user.username}`;
+                btnLogout.style.display = 'inline-block';
+            } else {
+                btnLogin.style.display = 'inline-block';
+                btnCadastro.style.display = 'inline-block';
+                userBadge.style.display = 'none';
+                btnLogout.style.display = 'none';
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('newbus_token');
+            localStorage.removeItem('newbus_user');
+            window.location.reload();
+        }
+
+        // Carregar viagens da API
+        async function carregarViagens(params = {}) {
+            const statusBox = document.getElementById('statusCarregamento');
+            
+            try {
+                let query = [];
+                if (params.origem) query.push(`origem=${encodeURIComponent(params.origem)}`);
+                if (params.destino) query.push(`destino=${encodeURIComponent(params.destino)}`);
+                if (params.data) query.push(`data=${encodeURIComponent(params.data)}`);
+                if (params.busca) query.push(`busca=${encodeURIComponent(params.busca)}`);
+
+                let url = `${API_BASE}/api/viagens` + (query.length ? `?${query.join('&')}` : '');
+
+                const response = await fetch(url);
+                todasViagens = await response.json();
+
+                statusBox.style.display = 'none';
+                aplicarFiltrosLocais();
+            } catch (err) {
+                console.error('Erro ao buscar viagens:', err);
+                statusBox.innerHTML = '<span style="color: red;">Não foi possível carregar as viagens. O servidor está rodando em http://localhost:3333?</span>';
+            }
+        }
+
+        // Aplica os filtros de turno, preço e ordenação
+        function aplicarFiltrosLocais() {
+            viagensFiltradas = todasViagens.filter(viagem => {
+                // Filtro por Turno / Horário
+                if (filtroTurnoAtual !== 'todos') {
+                    const hora = parseInt(viagem.horario.split(':')[0], 10);
+                    if (filtroTurnoAtual === 'manha' && (hora < 5 || hora >= 12)) return false;
+                    if (filtroTurnoAtual === 'tarde' && (hora < 12 || hora >= 18)) return false;
+                    if (filtroTurnoAtual === 'noite' && (hora < 18 || hora >= 24)) return false;
+                }
+
+                // Filtro por Faixa de Preço
+                if (filtroPrecoAtual !== 'todos') {
+                    if (filtroPrecoAtual === 'ate40' && viagem.preco > 40) return false;
+                    if (filtroPrecoAtual === '40a60' && (viagem.preco <= 40 || viagem.preco > 60)) return false;
+                    if (filtroPrecoAtual === 'acima60' && viagem.preco <= 60) return false;
+                }
+
+                return true;
+            });
+
+            // Ordenação
+            viagensFiltradas.sort((a, b) => {
+                if (ordenacaoAtual === 'preco-asc') return a.preco - b.preco;
+                if (ordenacaoAtual === 'preco-desc') return b.preco - a.preco;
+                if (ordenacaoAtual === 'horario-asc') return a.horario.localeCompare(b.horario);
+                if (ordenacaoAtual === 'horario-desc') return b.horario.localeCompare(a.horario);
+                return 0;
+            });
+
+            renderizarViagens();
+        }
+
+        // Renderiza os cards na tela
+        function renderizarViagens() {
+            const grid = document.getElementById('listaViagens');
+            grid.innerHTML = '';
+
+            if (viagensFiltradas.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 3rem; background: white; border-radius: 10px;">
+                        <p style="font-size: 1.2rem; margin-bottom: 0.8rem;">❌ Nenhuma viagem encontrada com os filtros selecionados.</p>
+                        <p>Tente alterar o horário, a faixa de valor ou escolher outro destino.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            viagensFiltradas.forEach(viagem => {
+                const card = document.createElement('div');
+                card.className = 'trip-card';
+
+                const temPoucosAssentos = viagem.assentosDisponiveis <= 8;
+                const badgeAssento = temPoucosAssentos
+                    ? `<span class="badge-low-seats">⚠️ Só restam ${viagem.assentosDisponiveis} assentos!</span>`
+                    : `<span class="badge-ok-seats">🪑 ${viagem.assentosDisponiveis} assentos livres</span>`;
+
+                const precoPix = (viagem.preco * 0.95).toFixed(2);
+
+                card.innerHTML = `
+                    <img src="${viagem.imagem}" alt="Ônibus ${viagem.empresa}">
+                    <div class="trip-body">
+                        <div class="card-badges">
+                            <span class="badge-bus-type">${viagem.tipo || 'Convencional'}</span>
+                            <span class="trip-duration-tag">⏱️ ${viagem.duracao || 'Direto'}</span>
+                        </div>
+                        <h3 class="trip-route">${viagem.origem} ➔ ${viagem.destino}</h3>
+                        <div class="trip-company">Empresa: <strong>${viagem.empresa}</strong></div>
+                        <div class="trip-details">
+                            <span>📅 Data: <strong>${viagem.data}</strong></span>
+                            <span>⏰ Partida: <strong>${viagem.horario}</strong></span>
+                        </div>
+                        <div class="trip-details">
+                            ${badgeAssento}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #15803d; font-weight: 700; margin-bottom: 0.3rem;">
+                            💠 R$ ${precoPix} no PIX (5% OFF) ou até 12x no cartão
+                        </div>
+                        <div class="trip-price-row">
+                            <span class="trip-price">R$ ${viagem.preco.toFixed(2)}</span>
+                            <button class="btn-reserve" onclick="abrirModalCheckout(${viagem.id})">
+                                Reservar & Pagar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtro por turno (Manhã, Tarde, Noite)
+        function filtrarPorTurno(turno, elemento) {
+            filtroTurnoAtual = turno;
+            document.querySelectorAll('.filters-row:first-child .pill-btn').forEach(btn => btn.classList.remove('active'));
+            elemento.classList.add('active');
+            aplicarFiltrosLocais();
+        }
+
+        // Filtro por faixa de preço
+        function filtrarPorPreco(faixa, elemento) {
+            filtroPrecoAtual = faixa;
+            document.querySelectorAll('.filters-row:last-child .pill-btn').forEach(btn => btn.classList.remove('active'));
+            elemento.classList.add('active');
+            aplicarFiltrosLocais();
+        }
+
+        // Ordenação
+        function ordenarViagens(criterio) {
+            ordenacaoAtual = criterio;
+            aplicarFiltrosLocais();
+        }
+
+        // Ação rápida ao clicar nos cards de rotas populares
+        function aplicarRotaRapida(origem, destino) {
+            document.getElementById('selectOrigem').value = origem;
+            document.getElementById('selectDestino').value = destino;
+
+            carregarViagens({ origem, destino });
+
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Executar busca do formulário principal
+        function executarBusca(e) {
+            e.preventDefault();
+            const origem = document.getElementById('selectOrigem').value;
+            const destino = document.getElementById('selectDestino').value;
+            const data = document.getElementById('campoData').value;
+
+            carregarViagens({ origem, destino, data });
+
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================================
+        // FLUXO DE CHECKOUT E FORMAS DE PAGAMENTO
+        // ==========================================================
+
+        function abrirModalCheckout(viagemId) {
+            viagemSelecionada = todasViagens.find(v => v.id === viagemId);
+            if (!viagemSelecionada) return;
+
+            document.getElementById('modalTripRoute').textContent = `${viagemSelecionada.origem} ➔ ${viagemSelecionada.destino}`;
+            document.getElementById('modalTripCompany').textContent = viagemSelecionada.empresa;
+            document.getElementById('modalTripDate').textContent = viagemSelecionada.data;
+            document.getElementById('modalTripTime').textContent = viagemSelecionada.horario;
+            document.getElementById('modalTripType').textContent = viagemSelecionada.tipo || 'Convencional';
+            document.getElementById('modalTripPrice').textContent = `R$ ${viagemSelecionada.preco.toFixed(2)}`;
+
+            const valorPix = (viagemSelecionada.preco * 0.95).toFixed(2);
+            document.getElementById('pixValorFinal').textContent = `R$ ${valorPix}`;
+
+            // Preenche dados se o usuário estiver logado
+            const userJson = localStorage.getItem('newbus_user');
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                document.getElementById('passNome').value = user.username || '';
+                document.getElementById('passEmail').value = user.email || '';
+            }
+
+            // Seleciona PIX como padrão
+            selecionarMetodoPagamento('PIX');
+
+            document.getElementById('modalCheckoutBody').style.display = 'block';
+            document.getElementById('modalTicketSuccess').style.display = 'none';
+            document.getElementById('modalCheckout').style.display = 'flex';
+        }
+
+        function fecharModalCheckout() {
+            document.getElementById('modalCheckout').style.display = 'none';
+        }
+
+        function selecionarMetodoPagamento(metodo) {
+            metodoPagamentoAtual = metodo;
+
+            const tabPix = document.getElementById('tabBtnPix');
+            const tabCartao = document.getElementById('tabBtnCartao');
+            const tabBoleto = document.getElementById('tabBtnBoleto');
+
+            const panelPix = document.getElementById('panelPix');
+            const panelCartao = document.getElementById('panelCartao');
+            const panelBoleto = document.getElementById('panelBoleto');
+
+            [tabPix, tabCartao, tabBoleto].forEach(t => t.classList.remove('active'));
+            [panelPix, panelCartao, panelBoleto].forEach(p => p.classList.remove('active'));
+
+            if (metodo === 'PIX') {
+                tabPix.classList.add('active');
+                panelPix.classList.add('active');
+            } else if (metodo === 'CARTAO') {
+                tabCartao.classList.add('active');
+                panelCartao.classList.add('active');
+            } else if (metodo === 'BOLETO') {
+                tabBoleto.classList.add('active');
+                panelBoleto.classList.add('active');
+            }
+        }
+
+        function copiarChavePix() {
+            const code = document.getElementById('pixCodeText').innerText.trim();
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Código PIX Copia-e-Cola copiado para a sua área de transferência!');
+            }).catch(() => {
+                alert('Código PIX: ' + code);
+            });
+        }
+
+        async function processarReservaEPagamento() {
+            const nome = document.getElementById('passNome').value.trim();
+            const email = document.getElementById('passEmail').value.trim();
+            const cpf = document.getElementById('passCpf').value.trim();
+
+            if (!nome || !email) {
+                alert('Por favor, informe seu nome completo e e-mail.');
+                return;
+            }
+
+            const parcelas = metodoPagamentoAtual === 'CARTAO' 
+                ? document.getElementById('cartaoParcelas').value 
+                : 1;
+
+            const btn = document.getElementById('btnConfirmarPagamento');
+            btn.disabled = true;
+            btn.textContent = 'Processando Pagamento...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/reservas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        viagemId: viagemSelecionada.id,
+                        passageiroNome: nome,
+                        passageiroEmail: email,
+                        passageiroCpf: cpf,
+                        formaPagamento: metodoPagamentoAtual,
+                        parcelas: parcelas
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert('Erro no pagamento: ' + (data.erro || 'Não foi possível concluir'));
+                    btn.disabled = false;
+                    btn.textContent = '✅ Confirmar Pagamento e Emitir Bilhete';
+                    return;
+                }
+
+                // Renderiza o Bilhete Digital de Sucesso
+                const reserva = data.reserva;
+                const ticketBox = document.getElementById('ticketReceiptContent');
+
+                let badgeMetodo = '';
+                if (reserva.formaPagamento === 'PIX') {
+                    badgeMetodo = '💠 PIX (Aprovado Instantaneamente com 5% OFF)';
+                } else if (reserva.formaPagamento === 'CARTAO') {
+                    badgeMetodo = `💳 Cartão de Crédito (${reserva.pagamento.parcelas}x de R$ ${(reserva.valorPago / reserva.pagamento.parcelas).toFixed(2)})`;
+                } else {
+                    badgeMetodo = '📄 Boleto Bancário (Aguardando Compensação Bancária)';
+                }
+
+                ticketBox.innerHTML = `
+                    <div class="ticket-header">
+                        <div>
+                            <span style="font-size: 0.8rem; color: #64748b; display: block;">CÓDIGO DO BILHETE</span>
+                            <span class="ticket-code">${reserva.codigoBilhete}</span>
+                        </div>
+                        <span class="ticket-status-badge">✅ ${reserva.status}</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; font-size: 0.95rem; margin-bottom: 1rem;">
+                        <div>Passageiro: <strong>${reserva.passageiroNome}</strong></div>
+                        <div>Assento: <strong style="color: #1b3b6f; font-size: 1.2rem;">Nº ${reserva.assento}</strong></div>
+                        <div>Origem: <strong>${reserva.origem}</strong></div>
+                        <div>Destino: <strong>${reserva.destino}</strong></div>
+                        <div>Data: <strong>${reserva.data}</strong></div>
+                        <div>Horário: <strong>${reserva.horario}</strong></div>
+                        <div>Empresa: <strong>${reserva.empresa}</strong></div>
+                        <div>Total Pago: <strong style="color: #15803d; font-size: 1.1rem;">R$ ${reserva.valorPago.toFixed(2)}</strong></div>
+                    </div>
+
+                    <div style="background: #ffffff; padding: 0.8rem; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 0.85rem;">
+                        <div>Forma de Pagamento: <strong>${badgeMetodo}</strong></div>
+                        <div style="color: #64748b; margin-top: 0.3rem;">Apresente este bilhete com um documento oficial no momento do embarque.</div>
+                    </div>
+                `;
+
+                // Alterna visualização para o bilhete
+                document.getElementById('modalCheckoutBody').style.display = 'none';
+                document.getElementById('modalTicketSuccess').style.display = 'block';
+
+                // Recarrega as viagens disponíveis para atualizar assentos
+                carregarViagens();
+
+            } catch (err) {
+                console.error('Erro ao efetuar reserva:', err);
+                alert('Erro ao conectar ao servidor. Verifique se o servidor está ativo.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✅ Confirmar Pagamento e Emitir Bilhete';
+            }
+        }
+
+        // Inicializa a página
+        verificarUsuario();
+        carregarViagens();
+    </script>
+</body>
+</html>
