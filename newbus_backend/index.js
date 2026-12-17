@@ -1,9 +1,9 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const path = require('path');
 
 const app = express();
 
@@ -611,7 +611,7 @@ app.get('/api/viagens/:id', (req, res) => {
 
 // Cadastrar nova viagem
 app.post('/api/viagens', (req, res) => {
-  const { origem, destino, data, horario, empresa, preco, assentosTotais, imagem } = req.body;
+  const { origem, destino, data, horario, duracao, tipo, empresa, preco, assentosTotais, imagem } = req.body;
 
   if (!origem || !destino || !data || !horario || !empresa || !preco) {
     return res.status(400).json({
@@ -619,16 +619,19 @@ app.post('/api/viagens', (req, res) => {
     });
   }
 
+  const totalAssentos = parseInt(assentosTotais, 10) || 40;
   const novaViagem = {
     id: viagens.length > 0 ? Math.max(...viagens.map(v => v.id)) + 1 : 1,
     origem: origem.trim(),
     destino: destino.trim(),
     data,
     horario,
+    duracao: duracao ? String(duracao).trim() : 'Direto',
+    tipo: tipo ? String(tipo).trim() : 'Convencional',
     empresa: empresa.trim(),
     preco: parseFloat(preco),
-    assentosTotais: parseInt(assentosTotais, 10) || 40,
-    assentosDisponiveis: parseInt(assentosTotais, 10) || 40,
+    assentosTotais: totalAssentos,
+    assentosDisponiveis: totalAssentos,
     imagem: imagem || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&auto=format&fit=crop&q=80'
   };
 
@@ -721,6 +724,29 @@ app.post('/api/reservas', (req, res) => {
     return res.status(400).json({ erro: 'Desculpe, todos os assentos desta viagem estão esgotados.' });
   }
 
+  const ocupados = new Set(
+    reservas.filter(r => r.viagemId === viagem.id && r.status !== 'CANCELADA').map(r => r.assento)
+  );
+  const limiteAssentos = viagem.assentosTotais || 40;
+  let assentoEscolhido = assento ? parseInt(assento, 10) : null;
+
+  if (assentoEscolhido !== null) {
+    if (Number.isNaN(assentoEscolhido) || assentoEscolhido < 1 || assentoEscolhido > limiteAssentos) {
+      return res.status(400).json({ erro: `Informe um assento entre 1 e ${limiteAssentos}.` });
+    }
+    if (ocupados.has(assentoEscolhido)) {
+      return res.status(409).json({ erro: `O assento ${assentoEscolhido} já está ocupado.` });
+    }
+  } else {
+    const livres = [];
+    for (let n = 1; n <= limiteAssentos; n++) {
+      if (!ocupados.has(n)) livres.push(n);
+    }
+    assentoEscolhido = livres.length > 0
+      ? livres[Math.floor(Math.random() * livres.length)]
+      : Math.floor(Math.random() * limiteAssentos) + 1;
+  }
+
   // Decrementa um assento da viagem
   viagem.assentosDisponiveis -= 1;
 
@@ -742,7 +768,7 @@ app.post('/api/reservas', (req, res) => {
     passageiroNome: passageiroNome.trim(),
     passageiroEmail: passageiroEmail.trim(),
     passageiroCpf: passageiroCpf ? passageiroCpf.trim() : 'Não informado',
-    assento: assento ? parseInt(assento, 10) : Math.floor(Math.random() * 40) + 1,
+    assento: assentoEscolhido,
     formaPagamento: metodoPagamento,
     pagamento: {
       metodo: metodoPagamento,
@@ -999,6 +1025,9 @@ app.post('/api/chatbot', async (req, res) => {
     }
   }
 
+  const originalJson = res.json.bind(res);
+  res.json = (body) => originalJson({ poweredBy: 'local', model: GEMINI_MODEL, ...body });
+
   // 0. Consulta de bilhete / reserva por código (ex: NB-2026-001)
   const matchBilhete = mensagemOriginal.match(/\b(NB-[A-Z0-9-]+)\b/i);
   if (matchBilhete) {
@@ -1227,8 +1256,8 @@ app.use((req, res) => {
   });
 });
 
-// Inicialização do servidor (apenas em ambiente local / fora da Vercel)
-if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+// Inicialização do servidor (apenas quando executado diretamente fora da Vercel)
+if (require.main === module && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`===============================================`);
     console.log(`🚌 Servidor NEWBUS rodando na porta ${PORT}`);

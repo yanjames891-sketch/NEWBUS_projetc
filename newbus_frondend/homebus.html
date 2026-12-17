@@ -913,20 +913,29 @@
         let viagemSelecionada = null;
         let metodoPagamentoAtual = 'PIX';
 
-        const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3333'))
+        const API_BASE = (window.location.protocol === 'file:' || ['5500', '5501', '5502', '5173'].includes(window.location.port))
             ? 'http://localhost:3333'
             : '';
 
+        function obterUsuarioLogado() {
+            try {
+                const userJson = localStorage.getItem('newbus_user');
+                return userJson ? JSON.parse(userJson) : null;
+            } catch (_) {
+                localStorage.removeItem('newbus_user');
+                return null;
+            }
+        }
+
         // Verifica estado do usuário logado
         function verificarUsuario() {
-            const userJson = localStorage.getItem('newbus_user');
+            const user = obterUsuarioLogado();
             const btnLogin = document.getElementById('btnLogin');
             const btnCadastro = document.getElementById('btnCadastro');
             const userBadge = document.getElementById('userBadge');
             const btnLogout = document.getElementById('btnLogout');
 
-            if (userJson) {
-                const user = JSON.parse(userJson);
+            if (user) {
                 btnLogin.style.display = 'none';
                 btnCadastro.style.display = 'none';
                 userBadge.style.display = 'inline-block';
@@ -2110,9 +2119,8 @@
             document.getElementById('pixValorFinal').textContent = `R$ ${valorPix}`;
 
             // Preenche dados se o usuário estiver logado
-            const userJson = localStorage.getItem('newbus_user');
-            if (userJson) {
-                const user = JSON.parse(userJson);
+            const user = obterUsuarioLogado();
+            if (user) {
                 document.getElementById('passNome').value = user.username || '';
                 document.getElementById('passEmail').value = user.email || '';
             }
