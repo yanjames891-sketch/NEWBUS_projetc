@@ -5,6 +5,7 @@
 			"label": "Iniciar NEWBUS (npm start)",
 			"type": "npm",
 			"script": "start",
+			"path": "newbus_backend/",
 			"isBackground": true,
 			"problemMatcher": [],
 			"group": {

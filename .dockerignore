@@ -1,0 +1,14 @@
+node_modules/
+newbus_backend/node_modules/
+.git/
+.vercel/
+.vscode/
+.env
+.env.*
+newbus_backend/.env
+newbus_backend/.env.*
+!newbus_backend/.env.example
+__pycache__/
+newbus_backend/__pycache__/
+*.pyc
+*.log

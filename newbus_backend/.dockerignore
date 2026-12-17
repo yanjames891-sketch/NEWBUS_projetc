@@ -1,0 +1,14 @@
+node_modules/
+.git/
+.gitignore
+.vercel/
+.vscode/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.log
+Dockerfile
+docker-compose.yml
+.dockerignore

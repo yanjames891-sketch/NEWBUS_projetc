@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWBUS - Passagens de Ônibus, Horários e Destinos do Nordeste</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet.js para mapas interativos com rota centralizada de Ponto A até Ponto B -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <a href="homebus.html" class="logo">🚌 NEWBUS</a>
+            <div class="nav-links" id="navLinks">
+                <a href="homebus.html" class="nav-btn">Início</a>
+                <a href="#destinosPopulares" class="nav-btn">Rotas Populares</a>
+                <a href="#mapaViagem" class="nav-btn">Mapa de Viagem</a>
+                <a href="#explorarCidades" class="nav-btn">Cidades Atendidas</a>
+                <a href="#quadroHorarios" class="nav-btn">Horários</a>
+                <a href="#formasPagamento" class="nav-btn">Pagamentos</a>
+                <a href="login.html" class="nav-btn" id="btnLogin">Entrar</a>
+                <a href="cadastro.html" class="nav-btn primary" id="btnCadastro">Cadastrar</a>
+                <span class="user-badge" id="userBadge" style="display: none;"></span>
+                <button class="nav-btn" id="btnLogout" style="display: none;" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Banner Principal com Formulário de Busca Ampliado -->
+        <section class="hero-banner">
+            <h1>VIAJE COM SEGURANÇA, CONFORTO E ECONOMIA</h1>
+            <p>Mais de 20 destinos em 6 estados do Nordeste com saídas diárias e reserva instantânea</p>
+            
+            <form class="search-form" id="formBusca" onsubmit="executarBusca(event)">
+                <div class="search-field">
+                    <label for="selectOrigem">Origem:</label>
+                    <select id="selectOrigem">
+                        <option value="">Todas as origens</option>
+                        <optgroup label="📍 Paraíba (PB)">
+                            <option value="João Pessoa">João Pessoa - PB</option>
+                            <option value="Campina Grande">Campina Grande - PB</option>
+                            <option value="Patos">Patos - PB</option>
+                            <option value="Sousa">Sousa - PB</option>
+                            <option value="Cajazeiras">Cajazeiras - PB</option>
+                            <option value="Guarabira">Guarabira - PB</option>
+                        </optgroup>
+                        <optgroup label="📍 Pernambuco (PE)">
+                            <option value="Recife">Recife - PE</option>
+                            <option value="Caruaru">Caruaru - PE</option>
+                            <option value="Petrolina">Petrolina - PE</option>
+                        </optgroup>
+                        <optgroup label="📍 Rio Grande do Norte (RN)">
+                            <option value="Natal">Natal - RN</option>
+                            <option value="Mossoró">Mossoró - RN</option>
+                            <option value="Pipa">Pipa - RN</option>
+                        </optgroup>
+                        <optgroup label="📍 Ceará (CE)">
+                            <option value="Fortaleza">Fortaleza - CE</option>
+                            <option value="Juazeiro do Norte">Juazeiro do Norte - CE</option>
+                        </optgroup>
+                        <optgroup label="📍 Alagoas (AL)">
+                            <option value="Maceió">Maceió - AL</option>
+                            <option value="Maragogi">Maragogi - AL</option>
+                        </optgroup>
+                        <optgroup label="📍 Bahia (BA)">
+                            <option value="Salvador">Salvador - BA</option>
+                            <option value="Feira de Santana">Feira de Santana - BA</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <label for="selectDestino">Destino:</label>
+                    <select id="selectDestino">
+                        <option value="">Todos os destinos</option>
+                        <optgroup label="📍 Paraíba (PB)">
+                            <option value="Campina Grande">Campina Grande - PB</option>
+                            <option value="João Pessoa">João Pessoa - PB</option>
+                            <option value="Patos">Patos - PB</option>
+                            <option value="Sousa">Sousa - PB</option>
+                            <option value="Cajazeiras">Cajazeiras - PB</option>
+                            <option value="Guarabira">Guarabira - PB</option>
+                        </optgroup>
+                        <optgroup label="📍 Pernambuco (PE)">
+                            <option value="Recife">Recife - PE</option>
+                            <option value="Caruaru">Caruaru - PE</option>
+                            <option value="Petrolina">Petrolina - PE</option>
+                        </optgroup>
+                        <optgroup label="📍 Rio Grande do Norte (RN)">
+                            <option value="Natal">Natal - RN</option>
+                            <option value="Mossoró">Mossoró - RN</option>
+                            <option value="Pipa">Pipa - RN</option>
+                        </optgroup>
+                        <optgroup label="📍 Ceará (CE)">
+                            <option value="Fortaleza">Fortaleza - CE</option>
+                            <option value="Juazeiro do Norte">Juazeiro do Norte - CE</option>
+                        </optgroup>
+                        <optgroup label="📍 Alagoas (AL)">
+                            <option value="Maceió">Maceió - AL</option>
+                            <option value="Maragogi">Maragogi - AL</option>
+                        </optgroup>
+                        <optgroup label="📍 Bahia (BA)">
+                            <option value="Salvador">Salvador - BA</option>
+                            <option value="Feira de Santana">Feira de Santana - BA</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <label for="campoData">Data da Viagem:</label>
+                    <input type="date" id="campoData">
+                </div>
+
+                <button type="submit" class="btn-search">🔍 Buscar Viagens</button>
+            </form>
+        </section>
+
+        <!-- Seção 1: Opções de Locais e Rotas Mais Procuradas com Valores Promocionais -->
+        <section class="popular-section" id="destinosPopulares">
+            <h2 class="section-title">🌟 Rotas Mais Procuradas e Ofertas</h2>
+            <p style="color: #64748b; margin-top: -1rem; margin-bottom: 1.2rem;">
+                Selecione uma rota para consultar na hora todos os horários e assentos em tempo real:
+            </p>
+            
+            <div class="popular-grid">
+                <!-- Rotas PB -->
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Campina Grande')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Campina Grande</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 1h 40m • Saídas diárias</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 32,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-1', 'João Pessoa, PB', 'Campina Grande, PB')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-1" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Sousa')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Sousa (Sertão)</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 6h 15m • Leito Cama</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 89,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-2', 'João Pessoa, PB', 'Sousa, PB')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-2" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Campina Grande', 'Patos')">
+                    <div>
+                        <div class="popular-route">Campina Grande ➔ Patos</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 30m • Ônibus Direto</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 42,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-3', 'Campina Grande, PB', 'Patos, PB')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-3" style="display: none;"></div>
+                </div>
+
+                <!-- Rotas PE & PB -->
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Recife')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Recife</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 10m • A cada 1 hora</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 46,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-4', 'João Pessoa, PB', 'Recife, PE')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-4" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Recife', 'Caruaru')">
+                    <div>
+                        <div class="popular-route">Recife ➔ Caruaru (Agreste)</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 15m • Executivo</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 39,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-5', 'Recife, PE', 'Caruaru, PE')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-5" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Recife', 'Petrolina')">
+                    <div>
+                        <div class="popular-route">Recife ➔ Petrolina (Sertão PE)</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 9h 30m • Noturno Leito</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 135,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-6', 'Recife, PE', 'Petrolina, PE')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-6" style="display: none;"></div>
+                </div>
+
+                <!-- Rotas RN -->
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Natal')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Natal</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 50m • Manhã e Noite</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 55,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-7', 'João Pessoa, PB', 'Natal, RN')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-7" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Natal', 'Pipa')">
+                    <div>
+                        <div class="popular-route">Natal ➔ Praia de Pipa</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 1h 45m • Rota Litoral</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 28,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-8', 'Natal, RN', 'Pipa, RN')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-8" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Natal', 'Mossoró')">
+                    <div>
+                        <div class="popular-route">Natal ➔ Mossoró</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 4h 15m • Executivo</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 62,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-9', 'Natal, RN', 'Mossoró, RN')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-9" style="display: none;"></div>
+                </div>
+
+                <!-- Rotas CE, AL & BA -->
+                <div class="popular-card" onclick="aplicarRotaRapida('João Pessoa', 'Fortaleza')">
+                    <div>
+                        <div class="popular-route">João Pessoa ➔ Fortaleza</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 9h 00m • Leito Total</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 145,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-10', 'João Pessoa, PB', 'Fortaleza, CE')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-10" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Recife', 'Maceió')">
+                    <div>
+                        <div class="popular-route">Recife ➔ Maceió</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 4h 00m • Executivo</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 58,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-11', 'Recife, PE', 'Maceió, AL')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-11" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Maceió', 'Maragogi')">
+                    <div>
+                        <div class="popular-route">Maceió ➔ Maragogi</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 2h 20m • Litoral Norte</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 36,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-12', 'Maceió, AL', 'Maragogi, AL')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-12" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Recife', 'Salvador')">
+                    <div>
+                        <div class="popular-route">Recife ➔ Salvador</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 12h 00m • Leito Cama</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 175,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-13', 'Recife, PE', 'Salvador, BA')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-13" style="display: none;"></div>
+                </div>
+
+                <div class="popular-card" onclick="aplicarRotaRapida('Salvador', 'Feira de Santana')">
+                    <div>
+                        <div class="popular-route">Salvador ➔ Feira de Santana</div>
+                        <div class="popular-meta">
+                            <span>⏱️ 1h 50m • Executivo</span>
+                        </div>
+                    </div>
+                    <div class="popular-price-badge">A partir de R$ 33,00</div>
+                    <button type="button" class="btn-map-toggle" onclick="toggleMapPopular(event, 'pop-map-14', 'Salvador, BA', 'Feira de Santana, BA')">
+                        🗺️ Ver Trajeto no Mapa
+                    </button>
+                    <div class="route-map-box" id="pop-map-14" style="display: none;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção: Mapa Interativo de Rotas e Viagens -->
+        <section class="travel-map-section" id="mapaViagem">
+            <h2 class="section-title">🗺️ Mapa Interativo de Rotas e Viagens</h2>
+            <p style="color: #64748b; margin-top: -1rem; margin-bottom: 1.2rem;">
+                Escolha uma viagem na lista para visualizar a rota no Google Maps ou veja toda a malha de viagens conectadas:
+            </p>
+
+            <div class="map-explorer-layout">
+                <!-- Painel Lateral com Rotas das Viagens -->
+                <aside class="map-routes-sidebar">
+                    <div class="map-sidebar-controls">
+                        <div class="map-provider-switch" title="Escolha o modo de visualização do mapa">
+                            <button type="button" class="map-provider-btn active" id="btnModoGoogleEmbed" onclick="alterarModoProvedorMapa('google_embed')">
+                                🗺️ Google Maps
+                            </button>
+                            <button type="button" class="map-provider-btn" id="btnModoAuto" onclick="alterarModoProvedorMapa('auto')">
+                                🛣️ Mapa da Malha
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn-show-all-routes" id="btnVerTodasRotas" onclick="mostrarTodasRotasNoMapa()">
+                            🌐 Ver Todas as Rotas no Mapa
+                        </button>
+
+                        <input type="text" id="mapRouteSearch" class="map-route-search" placeholder="🔎 Filtrar cidade ou rota..." oninput="filtrarListaRotasMapa()">
+                    </div>
+
+                    <div class="map-routes-list" id="mapRoutesList">
+                        <!-- Lista de rotas gerada via JavaScript -->
+                    </div>
+                </aside>
+
+                <!-- Visualizador Interativo Conectado ao Google Maps -->
+                <div class="interactive-main-map" id="interactiveMainMap">
+                    <div class="main-map-header">
+                        <div class="main-map-title">
+                            <span>📍 Trajeto: <strong id="mainMapCurrentRoute">João Pessoa - PB ➔ Campina Grande - PB</strong></span>
+                            <span class="main-map-distance-badge" id="mainMapDistanceInfo">Carregando mapa...</span>
+                        </div>
+                        <div class="main-map-actions">
+                            <button type="button" class="btn-gmaps-config" id="btnConfigGoogleMaps" onclick="abrirModalGoogleMapsConfig()">
+                                🔑 Conectar Google Maps
+                            </button>
+                            <button type="button" class="btn-filter-from-map" id="btnFiltrarMapa" onclick="filtrarRotaDoMapaPrincipal()">
+                                🔍 Ver Passagens desta Rota
+                            </button>
+                            <a id="mainMapDirLink" href="https://www.google.com/maps/dir/?api=1&origin=Joao+Pessoa+-+PB,+Brasil&destination=Campina+Grande+-+PB,+Brasil&travelmode=driving" target="_blank" rel="noopener" class="route-map-link" style="color: #ffb703;">
+                                Abrir no Google Maps ↗️
+                            </a>
+                        </div>
+                    </div>
+                    <div id="mainRouteMapCanvas" class="main-route-map-canvas"></div>
+                    <div class="main-map-legend">
+                        <span class="legend-item"><span class="legend-dot dot-a"></span> Origem</span>
+                        <span class="legend-item"><span class="legend-line"></span> Trajeto da Viagem</span>
+                        <span class="legend-item"><span class="legend-dot dot-b"></span> Destino</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 2: Explorar Todas as Cidades e Destinos Atendidos -->
+        <section class="explore-locations-section" id="explorarCidades">
+            <h2 class="section-title">📍 Explorar Cidades Atendidas por Estado</h2>
+            <p style="color: #64748b; margin-top: -1rem;">
+                Conheça todas as cidades onde a NEWBUS opera. Escolha um estado ou clique em uma cidade para ver horários e passagens:
+            </p>
+
+            <div class="state-filter-tabs" id="stateFilterTabs">
+                <button type="button" class="state-tab-btn active" onclick="filtrarCidadesPorEstado('todos', this)">Todas as Cidades</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('PB', this)">📍 Paraíba (PB)</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('PE', this)">📍 Pernambuco (PE)</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('RN', this)">📍 Rio Grande do Norte (RN)</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('CE', this)">📍 Ceará (CE)</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('AL', this)">📍 Alagoas (AL)</button>
+                <button type="button" class="state-tab-btn" onclick="filtrarCidadesPorEstado('BA', this)">📍 Bahia (BA)</button>
+            </div>
+
+            <div class="cities-cards-grid" id="gridCidades">
+                <!-- Gerado dinamicamente via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Seção 3: Filtros Interativos por Horário e Faixa de Valor -->
+        <div class="filters-container">
+            <!-- Filtro de Turno / Horário -->
+            <div class="filters-row">
+                <span class="filters-label">⏰ Horário:</span>
+                <button type="button" class="pill-btn active" onclick="filtrarPorTurno('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('manha', this)">🌅 Manhã (05h - 12h)</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('tarde', this)">☀️ Tarde (12h - 18h)</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorTurno('noite', this)">🌙 Noite (18h - 24h)</button>
+            </div>
+
+            <!-- Filtro de Preço e Ordenação -->
+            <div class="filters-row">
+                <span class="filters-label">💰 Valor:</span>
+                <button type="button" class="pill-btn active" onclick="filtrarPorPreco('todos', this)">Todos</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('ate40', this)">Até R$ 40</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('40a60', this)">R$ 40 a R$ 60</button>
+                <button type="button" class="pill-btn" onclick="filtrarPorPreco('acima60', this)">R$ 60+</button>
+
+                <select class="sort-select" onchange="ordenarViagens(this.value)">
+                    <option value="preco-asc">Menor Preço ⬆</option>
+                    <option value="preco-desc">Maior Preço ⬇</option>
+                    <option value="horario-asc">Horário mais cedo ⏰</option>
+                    <option value="horario-desc">Horário mais tarde ⏰</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Seção 4: Listagem de Viagens Disponíveis -->
+        <h2 class="section-title">🚌 Passagens e Viagens Disponíveis</h2>
+        <div id="statusCarregamento" style="text-align: center; padding: 2rem; color: #64748b;">
+            Carregando opções de viagens...
+        </div>
+        <div class="trips-grid" id="listaViagens"></div>
+
+        <!-- Seção 5: Formas de Pagamento Aceitas -->
+        <section class="payment-showcase-section" id="formasPagamento">
+            <h2 class="section-title">💳 Formas de Pagamento Rápidas e Seguras</h2>
+            <p style="color: #64748b; margin-top: -1rem;">
+                Escolha a forma que melhor se adapta à sua viagem. Todas as transações contam com criptografia de ponta a ponta:
+            </p>
+
+            <div class="payment-cards-grid">
+                <!-- PIX -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">💠</span>
+                            <div>
+                                <div class="payment-card-title">PIX Instantâneo</div>
+                                <span class="payment-card-badge badge-pix">5% de Desconto</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Aprovação imediata em qualquer dia e horário. Copie o código ou escaneie o QR Code no app do seu banco.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Confirmação em menos de 10 segundos</li>
+                        <li>✅ 5% de desconto automático no valor da passagem</li>
+                        <li>✅ Bilhete digital emitido na hora no celular</li>
+                    </ul>
+                </div>
+
+                <!-- Cartão de Crédito -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">💳</span>
+                            <div>
+                                <div class="payment-card-title">Cartão de Crédito</div>
+                                <span class="payment-card-badge badge-card">Em até 12x</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Parcele sua viagem com total flexibilidade. Aceitamos as principais bandeiras nacionais e internacionais.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Aceita Visa, Mastercard, Elo, Hipercard e Amex</li>
+                        <li>✅ Parcelamento flexível em até 12 vezes</li>
+                        <li>✅ Liberação imediata e segurança antifraude</li>
+                    </ul>
+                </div>
+
+                <!-- Boleto Bancário -->
+                <div class="payment-card">
+                    <div>
+                        <div class="payment-card-header">
+                            <span class="payment-card-icon">📄</span>
+                            <div>
+                                <div class="payment-card-title">Boleto Bancário</div>
+                                <span class="payment-card-badge badge-boleto">Sem conta em banco</span>
+                            </div>
+                        </div>
+                        <p class="payment-card-desc">
+                            Pague em qualquer agência bancária, casa lotérica ou aplicativo. Vencimento com prazo seguro para sua viagem.
+                        </p>
+                    </div>
+                    <ul class="payment-card-features">
+                        <li>✅ Não precisa ter cartão de crédito</li>
+                        <li>✅ Pague em lotéricas, correspondentes ou internet banking</li>
+                        <li>✅ Código de barras gerado na hora com linha digitável</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 6: Quadro Geral de Horários e Frequências -->
+        <section class="schedule-section" id="quadroHorarios">
+            <h2 class="section-title">📋 Quadro Geral de Horários e Linhas Principais</h2>
+            <p style="color: #64748b;">Confira os horários habituais e tempos médios de percurso das principais conexões:</p>
+
+            <div class="table-responsive">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Linha / Rota</th>
+                            <th>Empresa</th>
+                            <th>Tipo de Ônibus</th>
+                            <th>Primeira Saída</th>
+                            <th>Última Saída</th>
+                            <th>Duração Média</th>
+                            <th>Valor Base</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Campina Grande (PB)</strong></td>
+                            <td>Expresso Paraibano</td>
+                            <td><span class="schedule-badge">Convencional / Executivo</span></td>
+                            <td>06:00</td>
+                            <td>20:30</td>
+                            <td>~1h 45m</td>
+                            <td><strong>R$ 32,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Recife (PE)</strong></td>
+                            <td>Progresso Viagens</td>
+                            <td><span class="schedule-badge">Executivo / Leito</span></td>
+                            <td>06:30</td>
+                            <td>19:30</td>
+                            <td>~2h 10m</td>
+                            <td><strong>R$ 46,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Natal (RN)</strong></td>
+                            <td>Guanabara Linhas</td>
+                            <td><span class="schedule-badge">Semi-Leito</span></td>
+                            <td>07:00</td>
+                            <td>18:30</td>
+                            <td>~2h 50m</td>
+                            <td><strong>R$ 55,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Fortaleza (CE)</strong></td>
+                            <td>Expresso Guanabara</td>
+                            <td><span class="schedule-badge">Leito Total</span></td>
+                            <td>19:00</td>
+                            <td>22:00</td>
+                            <td>~9h 00m</td>
+                            <td><strong>R$ 145,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recife ➔ Maceió (AL)</strong></td>
+                            <td>Real Alagoas</td>
+                            <td><span class="schedule-badge">Executivo</span></td>
+                            <td>07:30</td>
+                            <td>18:00</td>
+                            <td>~4h 00m</td>
+                            <td><strong>R$ 58,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recife ➔ Salvador (BA)</strong></td>
+                            <td>Catedral Turismo</td>
+                            <td><span class="schedule-badge">Leito Cama</span></td>
+                            <td>18:00</td>
+                            <td>20:30</td>
+                            <td>~12h 00m</td>
+                            <td><strong>R$ 175,00</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>João Pessoa ➔ Sousa (PB)</strong></td>
+                            <td>Expresso Guanabara</td>
+                            <td><span class="schedule-badge">Leito Cama</span></td>
+                            <td>21:00</td>
+                            <td>23:00</td>
+                            <td>~6h 15m</td>
+                            <td><strong>R$ 89,00</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seção 7: Benefícios da NEWBUS -->
+        <section class="features-section">
+            <div class="feature-box">
+                <div class="feature-icon">📱</div>
+                <h4>100% Digital</h4>
+                <p>Embarque fácil apresentando apenas seu bilhete digital e documento com foto no celular.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">💰</div>
+                <h4>Melhor Preço Garantido</h4>
+                <p>Rotas e horários pelo menor valor da região Nordeste, sem taxas escondidas.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🛡️</div>
+                <h4>Viagem Segura</h4>
+                <p>Empresas credenciadas, frotas revisadas e rastreadas com seguro de viagem incluso.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🔄</div>
+                <h4>Cancelamento Fácil</h4>
+                <p>Cancele ou remarque sua passagem com antecedência direto no painel do sistema.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL DE CHECKOUT E FORMAS DE PAGAMENTO -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="modalCheckout" style="display: none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>🎫 Reservar Passagem & Pagamento</h3>
+                <button type="button" class="modal-close-btn" onclick="fecharModalCheckout()">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalCheckoutBody">
+                <!-- Resumo da Viagem Selecionada -->
+                <div class="modal-trip-summary">
+                    <h4 id="modalTripRoute">João Pessoa ➔ Campina Grande</h4>
+                    <div class="modal-trip-details-grid">
+                        <div>🏢 Empresa: <strong id="modalTripCompany">Expresso Paraibano</strong></div>
+                        <div>📅 Data: <strong id="modalTripDate">01/11/2026</strong></div>
+                        <div>⏰ Horário: <strong id="modalTripTime">14:00</strong></div>
+                        <div>💺 Tipo: <strong id="modalTripType">Executivo</strong></div>
+                    </div>
+                    <div class="modal-price-highlight">
+                        <span>Valor da Passagem:</span>
+                        <span id="modalTripPrice">R$ 38,50</span>
+                    </div>
+                </div>
+
+                <!-- Formulário com Dados do Passageiro -->
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 0.4rem;">
+                        👤 Dados do Passageiro:
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.6rem;">
+                        <input type="text" id="passNome" placeholder="Nome Completo" required style="padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        <input type="text" id="passCpf" placeholder="CPF (000.000.000-00)" required style="padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    </div>
+                    <input type="email" id="passEmail" placeholder="E-mail para envio do bilhete" required style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+
+                <!-- Seletor de Formas de Pagamento -->
+                <label style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 0.4rem;">
+                    💳 Escolha a Forma de Pagamento:
+                </label>
+                <div class="payment-tabs">
+                    <button type="button" class="payment-tab-btn active" id="tabBtnPix" onclick="selecionarMetodoPagamento('PIX')">
+                        💠 PIX (5% OFF)
+                    </button>
+                    <button type="button" class="payment-tab-btn" id="tabBtnCartao" onclick="selecionarMetodoPagamento('CARTAO')">
+                        💳 Cartão de Crédito
+                    </button>
+                    <button type="button" class="payment-tab-btn" id="tabBtnBoleto" onclick="selecionarMetodoPagamento('BOLETO')">
+                        📄 Boleto Bancário
+                    </button>
+                </div>
+
+                <!-- Painel 1: PIX -->
+                <div class="payment-panel active" id="panelPix">
+                    <div class="pix-content">
+                        <span class="pix-badge-promo">🎉 Desconto aplicado: 5% OFF</span>
+                        <div style="margin-bottom: 0.8rem; font-size: 1.1rem; color: #15803d; font-weight: 800;">
+                            Total com Desconto: <span id="pixValorFinal">R$ 36,58</span>
+                        </div>
+                        
+                        <div class="pix-qr-image">
+                            <!-- QR Code SVG ilustrativo -->
+                            <svg width="140" height="140" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" fill="#ffffff"/>
+                                <path d="M10 10h30v30H10zm5 5v20h20V15zm50-5h30v30H60zm5 5v20h20V15zM10 60h30v30H10zm5 5v20h20V65zm50 0h10v10H65zm15 0h10v10H80zm-15 15h10v15H65zm15 10h10v10H80zm-40-30h10v10H40zm10 10h10v10H50zm-10 10h10v10H40zm10 10h10v10H50z" fill="#0f172a"/>
+                                <rect x="20" y="20" width="10" height="10" fill="#028090"/>
+                                <rect x="70" y="20" width="10" height="10" fill="#028090"/>
+                                <rect x="20" y="70" width="10" height="10" fill="#028090"/>
+                            </svg>
+                        </div>
+
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">
+                            Escaneie o QR Code acima ou use a chave Copia e Cola:
+                        </p>
+                        
+                        <div class="pix-code-box" id="pixCodeText">
+                            00020126580014br.gov.bcb.pix0136newbus-pagamentos-2026-paraiba5204000053039865802BR5925NEWBUS VIAGENS E TURISMO6009JOAO PESSOA62070503***6304A1B2
+                        </div>
+
+                        <button type="button" class="btn-copy-pix" onclick="copiarChavePix()">
+                            📋 Copiar Código PIX
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel 2: Cartão de Crédito -->
+                <div class="payment-panel" id="panelCartao">
+                    <div class="card-form-grid">
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Número do Cartão:</label>
+                            <input type="text" id="cartaoNumero" placeholder="0000 0000 0000 0000" maxlength="19" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Nome Impresso no Cartão:</label>
+                            <input type="text" id="cartaoNome" placeholder="Ex: YAN J SILVA" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Validade:</label>
+                            <input type="text" id="cartaoValidade" placeholder="MM/AA" maxlength="5" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">CVV:</label>
+                            <input type="text" id="cartaoCvv" placeholder="123" maxlength="4" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                        </div>
+                        <div class="full-width">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: #475569;">Parcelamento:</label>
+                            <select id="cartaoParcelas" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                <option value="1">1x à vista (sem juros)</option>
+                                <option value="2">2x sem juros</option>
+                                <option value="3">3x sem juros</option>
+                                <option value="6">6x com juros</option>
+                                <option value="12">12x com juros</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel 3: Boleto Bancário -->
+                <div class="payment-panel" id="panelBoleto">
+                    <div class="boleto-content">
+                        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 0.5rem;">
+                            O boleto será emitido com prazo de vencimento de <strong>3 dias úteis</strong>:
+                        </p>
+                        <div class="barcode-simulated" id="boletoCodigoBarras">
+                            34191.79001 01043.510047 91020.150008 4 99120000003850
+                        </div>
+                        <p style="font-size: 0.8rem; color: #64748b;">
+                            Você pode pagar pelo Internet Banking do seu banco ou imprimir e pagar em qualquer lotérica.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botão de Ação -->
+                <button type="button" class="btn-submit" id="btnConfirmarPagamento" onclick="processarReservaEPagamento()">
+                    ✅ Confirmar Pagamento e Emitir Bilhete
+                </button>
+            </div>
+
+            <!-- Tela de Bilhete Confirmado (Exibida após pagamento) -->
+            <div class="modal-body" id="modalTicketSuccess" style="display: none;">
+                <div style="text-align: center; margin-bottom: 1.2rem;">
+                    <span style="font-size: 3rem;">🎉</span>
+                    <h3 style="color: #15803d; margin: 0.5rem 0;">Pagamento Confirmado com Sucesso!</h3>
+                    <p style="color: #64748b;">Seu bilhete de viagem NEWBUS foi emitido e enviado por e-mail.</p>
+                </div>
+
+                <div class="ticket-receipt" id="ticketReceiptContent">
+                    <!-- Conteúdo gerado dinamicamente -->
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 0.8rem;">
+                    <button type="button" class="btn-submit" onclick="window.print()" style="background: #028090;">
+                        🖨️ Imprimir Bilhete
+                    </button>
+                    <button type="button" class="btn-submit" onclick="fecharModalCheckout()">
+                        Concluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIGURAÇÃO DA API DO GOOGLE MAPS -->
+    <div class="modal-overlay" id="modalGoogleMapsConfig" style="display: none;">
+        <div class="modal-box" style="max-width: 520px;">
+            <div class="modal-header">
+                <h3>🗺️ Conectar Google Maps API</h3>
+                <button type="button" class="modal-close-btn" onclick="fecharModalGoogleMapsConfig()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="gmaps-steps-box">
+                    <strong>Como ativar o Google Maps oficial com rotas em tempo real:</strong>
+                    <ol>
+                        <li>No <a href="https://console.cloud.google.com/google/maps-apis" target="_blank" rel="noopener">Google Cloud Console</a>, ative <strong>Maps JavaScript API</strong> e <strong>Directions API</strong>.</li>
+                        <li>Gere uma chave de API e cole abaixo (ou configure <code>GOOGLE_MAPS_API_KEY</code> no arquivo <code>.env</code> / Vercel).</li>
+                    </ol>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputGoogleMapsApiKey">Chave da API do Google Maps:</label>
+                    <input type="text" id="inputGoogleMapsApiKey" placeholder="AIzaSy..." autocomplete="off">
+                </div>
+
+                <div style="display: flex; gap: 0.7rem; margin-top: 1rem;">
+                    <button type="button" class="btn-submit" onclick="salvarChaveGoogleMaps()" style="margin-top: 0;">
+                        ✅ Conectar Google Maps
+                    </button>
+                    <button type="button" class="btn-submit" onclick="removerChaveGoogleMaps()" style="margin-top: 0; background: #64748b;">
+                        Limpar Chave
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIGURAÇÃO DO GOOGLE GEMINI -->
+    <div class="modal-overlay" id="modalGeminiConfig" style="display: none;">
+        <div class="modal-box" style="max-width: 520px;">
+            <div class="modal-header">
+                <h3>✨ Conectar Inteligência Artificial Gemini</h3>
+                <button type="button" class="modal-close-btn" onclick="fecharModalGeminiConfig()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="gmaps-steps-box" id="geminiStatusBox">
+                    <strong>Como ativar o Gemini no atendimento da NEWBUS:</strong>
+                    <ol>
+                        <li>Gere uma chave gratuita no <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
+                        <li>Cole a chave abaixo para testar agora ou adicione <code>GEMINI_API_KEY</code> no arquivo <code>.env</code> do backend / Vercel.</li>
+                    </ol>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputGeminiApiKey">Chave da API do Google Gemini:</label>
+                    <input type="password" id="inputGeminiApiKey" placeholder="AIzaSy..." autocomplete="off">
+                </div>
+
+                <div style="display: flex; gap: 0.7rem; margin-top: 1rem;">
+                    <button type="button" class="btn-submit" onclick="salvarChaveGemini()" style="margin-top: 0;">
+                        ✅ Ativar Gemini
+                    </button>
+                    <button type="button" class="btn-submit" onclick="removerChaveGemini()" style="margin-top: 0; background: #64748b;">
+                        Limpar Chave
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- CHATBOT DE ATENDIMENTO AO CLIENTE (OPÇÕES E PREÇOS)        -->
+    <!-- ========================================================== -->
+    <button type="button" class="chatbot-fab" id="chatbotFab" onclick="toggleChatbot()" aria-label="Abrir atendimento ao cliente">
+        💬 Atendimento NEWBUS
+    </button>
+
+    <section class="chatbot-window" id="chatbotWindow" style="display: none;" aria-label="Chat de atendimento NEWBUS">
+        <div class="chatbot-header">
+            <div class="chatbot-header-brand">
+                <div class="chatbot-brand-avatar" aria-hidden="true">🚌</div>
+                <div class="chatbot-header-info">
+                    <span class="chatbot-header-title">Central de Atendimento NEWBUS</span>
+                    <span class="chatbot-header-sub"><span class="chatbot-status-dot"></span> Online • Rotas, horários e tarifas</span>
+                </div>
+            </div>
+            <div class="chatbot-header-actions">
+                <button type="button" class="chatbot-gemini-btn" id="btnConfigGemini" onclick="abrirModalGeminiConfig()" title="Configurar Gemini AI">✨ Gemini</button>
+                <button type="button" class="chatbot-icon-btn" onclick="reiniciarChatbot()" title="Nova conversa" aria-label="Reiniciar conversa">🔄</button>
+                <button type="button" class="chatbot-close-btn" onclick="toggleChatbot()" title="Minimizar" aria-label="Fechar atendimento">&times;</button>
+            </div>
+        </div>
+
+        <div class="chatbot-messages" id="chatbotMessages"></div>
+
+        <div class="chatbot-suggestions" id="chatbotSuggestions">
+            <button type="button" class="chat-chip" onclick="enviarMensagemChatbot('Ver opções de viagem')">📋 Opções de viagem</button>
+            <button type="button" class="chat-chip" onclick="enviarMensagemChatbot('Viagens mais baratas')">💰 Mais baratas</button>
+            <button type="button" class="chat-chip" onclick="enviarMensagemChatbot('Formas de pagamento')">💠 PIX e Pagamento</button>
+            <button type="button" class="chat-chip" onclick="enviarMensagemChatbot('Embarque e bagagem')">🧳 Embarque</button>
+        </div>
+
+        <form class="chatbot-input-bar" onsubmit="lidarEnvioChatbot(event)">
+            <input type="text" id="chatbotInput" placeholder="Ex: Recife, até R$ 50, Leito, PIX..." autocomplete="off">
+            <button type="submit">Enviar</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>© 2026 NEWBUS - Conectando cidades e pessoas. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        let todasViagens = [];
+        let viagensFiltradas = [];
+        let todasCidades = [];
+        let filtroTurnoAtual = 'todos';
+        let filtroPrecoAtual = 'todos';
+        let ordenacaoAtual = 'preco-asc';
+        let viagemSelecionada = null;
+        let metodoPagamentoAtual = 'PIX';
+
+        const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3333'))
+            ? 'http://localhost:3333'
+            : '';
+
+        // Verifica estado do usuário logado
+        function verificarUsuario() {
+            const userJson = localStorage.getItem('newbus_user');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnCadastro = document.getElementById('btnCadastro');
+            const userBadge = document.getElementById('userBadge');
+            const btnLogout = document.getElementById('btnLogout');
+
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                btnLogin.style.display = 'none';
+                btnCadastro.style.display = 'none';
+                userBadge.style.display = 'inline-block';
+                userBadge.textContent = `Olá, ${user.username}`;
+                btnLogout.style.display = 'inline-block';
+            } else {
+                btnLogin.style.display = 'inline-block';
+                btnCadastro.style.display = 'inline-block';
+                userBadge.style.display = 'none';
+                btnLogout.style.display = 'none';
+            }
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('newbus_token');
+            localStorage.removeItem('newbus_user');
+            window.location.reload();
+        }
+
+        // Carregar cidades atendidas pela API
+        async function carregarLocais() {
+            try {
+                const response = await fetch(`${API_BASE}/api/locais`);
+                const data = await response.json();
+                todasCidades = data.cidades || [];
+                renderizarCidades('todos');
+            } catch (err) {
+                console.warn('Erro ao buscar lista de cidades da API, gerando a partir das viagens:', err);
+            }
+        }
+
+        // Renderiza cards de cidades na seção de cidades atendidas
+        function renderizarCidades(estadoFiltro = 'todos') {
+            const grid = document.getElementById('gridCidades');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let lista = todasCidades.length > 0 ? todasCidades : extrairCidadesDasViagens();
+
+            if (estadoFiltro !== 'todos') {
+                lista = lista.filter(c => c.includes(`- ${estadoFiltro}`));
+            }
+
+            lista.forEach(cidadeCompleta => {
+                const card = document.createElement('div');
+                card.className = 'city-badge-card';
+
+                const partes = cidadeCompleta.split(' - ');
+                const nomeCidade = partes[0];
+                const estado = partes[1] || '';
+
+                card.onclick = () => {
+                    aplicarFiltroCidade(nomeCidade);
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <span class="city-badge-state">📍 ${estado}</span>
+                        <div class="city-badge-name">${nomeCidade}</div>
+                    </div>
+                    <div class="city-badge-action">
+                        Ver passagens ➔
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function extrairCidadesDasViagens() {
+            const setCidades = new Set();
+            todasViagens.forEach(v => {
+                if (v.origem) setCidades.add(v.origem);
+                if (v.destino) setCidades.add(v.destino);
+            });
+            return Array.from(setCidades).sort();
+        }
+
+        // Filtra as cidades por estado
+        function filtrarCidadesPorEstado(estado, elemento) {
+            document.querySelectorAll('#stateFilterTabs .state-tab-btn').forEach(btn => btn.classList.remove('active'));
+            elemento.classList.add('active');
+            renderizarCidades(estado);
+        }
+
+        // Ação rápida ao clicar no card de uma cidade
+        function aplicarFiltroCidade(cidadeNome) {
+            document.getElementById('selectDestino').value = cidadeNome;
+            carregarViagens({ busca: cidadeNome });
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Carregar viagens da API
+        async function carregarViagens(params = {}) {
+            const statusBox = document.getElementById('statusCarregamento');
+            
+            try {
+                let query = [];
+                if (params.origem) query.push(`origem=${encodeURIComponent(params.origem)}`);
+                if (params.destino) query.push(`destino=${encodeURIComponent(params.destino)}`);
+                if (params.data) query.push(`data=${encodeURIComponent(params.data)}`);
+                if (params.busca) query.push(`busca=${encodeURIComponent(params.busca)}`);
+
+                let url = `${API_BASE}/api/viagens` + (query.length ? `?${query.join('&')}` : '');
+
+                const response = await fetch(url);
+                todasViagens = await response.json();
+
+                statusBox.style.display = 'none';
+                aplicarFiltrosLocais();
+
+                if (!params.origem && !params.destino && !params.data && !params.busca) {
+                    construirListaRotasDasViagens(todasViagens);
+                }
+
+                // Se as cidades ainda não foram renderizadas, renderiza
+                if (todasCidades.length === 0) {
+                    renderizarCidades('todos');
+                }
+            } catch (err) {
+                console.error('Erro ao buscar viagens:', err);
+                statusBox.innerHTML = '<span style="color: red;">Não foi possível carregar as viagens. O servidor está rodando em http://localhost:3333?</span>';
+            }
+        }
+
+        // Aplica os filtros de turno, preço e ordenação
+        function aplicarFiltrosLocais() {
+            viagensFiltradas = todasViagens.filter(viagem => {
+                // Filtro por Turno / Horário
+                if (filtroTurnoAtual !== 'todos') {
+                    const hora = parseInt(viagem.horario.split(':')[0], 10);
+                    if (filtroTurnoAtual === 'manha' && (hora < 5 || hora >= 12)) return false;
+                    if (filtroTurnoAtual === 'tarde' && (hora < 12 || hora >= 18)) return false;
+                    if (filtroTurnoAtual === 'noite' && (hora < 18 || hora >= 24)) return false;
+                }
+
+                // Filtro por Faixa de Preço
+                if (filtroPrecoAtual !== 'todos') {
+                    if (filtroPrecoAtual === 'ate40' && viagem.preco > 40) return false;
+                    if (filtroPrecoAtual === '40a60' && (viagem.preco <= 40 || viagem.preco > 60)) return false;
+                    if (filtroPrecoAtual === 'acima60' && viagem.preco <= 60) return false;
+                }
+
+                return true;
+            });
+
+            // Ordenação
+            viagensFiltradas.sort((a, b) => {
+                if (ordenacaoAtual === 'preco-asc') return a.preco - b.preco;
+                if (ordenacaoAtual === 'preco-desc') return b.preco - a.preco;
+                if (ordenacaoAtual === 'horario-asc') return a.horario.localeCompare(b.horario);
+                if (ordenacaoAtual === 'horario-desc') return b.horario.localeCompare(a.horario);
+                return 0;
+            });
+
+            renderizarViagens();
+        }
+
+        // Renderiza os cards na tela
+        function renderizarViagens() {
+            const grid = document.getElementById('listaViagens');
+            grid.innerHTML = '';
+
+            if (viagensFiltradas.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 3rem; background: white; border-radius: 10px;">
+                        <p style="font-size: 1.2rem; margin-bottom: 0.8rem;">❌ Nenhuma viagem encontrada com os filtros selecionados.</p>
+                        <p>Tente escolher outra cidade de origem/destino ou limpe os filtros de horário e preço.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            viagensFiltradas.forEach(viagem => {
+                const card = document.createElement('div');
+                card.className = 'trip-card';
+
+                const temPoucosAssentos = viagem.assentosDisponiveis <= 8;
+                const badgeAssento = temPoucosAssentos
+                    ? `<span class="badge-low-seats">⚠️ Só restam ${viagem.assentosDisponiveis} assentos!</span>`
+                    : `<span class="badge-ok-seats">🪑 ${viagem.assentosDisponiveis} assentos livres</span>`;
+
+                const precoPix = (viagem.preco * 0.95).toFixed(2);
+
+                card.innerHTML = `
+                    <img src="${viagem.imagem}" alt="Ônibus ${viagem.empresa}">
+                    <div class="trip-body">
+                        <div class="card-badges">
+                            <span class="badge-bus-type">${viagem.tipo || 'Convencional'}</span>
+                            <span class="trip-duration-tag">⏱️ ${viagem.duracao || 'Direto'}</span>
+                        </div>
+                        <h3 class="trip-route">${viagem.origem} ➔ ${viagem.destino}</h3>
+                        <div class="trip-company">Empresa: <strong>${viagem.empresa}</strong></div>
+                        <div class="trip-details">
+                            <span>📅 Data: <strong>${viagem.data}</strong></span>
+                            <span>⏰ Partida: <strong>${viagem.horario}</strong></span>
+                        </div>
+                        <div class="trip-details">
+                            ${badgeAssento}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #15803d; font-weight: 700; margin-bottom: 0.3rem;">
+                            💠 R$ ${precoPix} no PIX (5% OFF) ou até 12x no cartão
+                        </div>
+                        <div class="trip-price-row">
+                            <span class="trip-price">R$ ${viagem.preco.toFixed(2)}</span>
+                            <button class="btn-reserve" onclick="abrirModalCheckout(${viagem.id})">
+                                Reservar & Pagar
+                            </button>
+                        </div>
+                        <button type="button" class="btn-map-toggle" onclick="toggleMapViagem(event, ${viagem.id}, '${viagem.origem.replace(/'/g, "\\'")}', '${viagem.destino.replace(/'/g, "\\'")}')">
+                            🗺️ Ver Trajeto no Google Maps
+                        </button>
+                        <div class="route-map-box" id="map-viagem-${viagem.id}" style="display: none;"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtro por turno (Manhã, Tarde, Noite)
+        function filtrarPorTurno(turno, elemento) {
+            filtroTurnoAtual = turno;
+            document.querySelectorAll('.filters-row:first-child .pill-btn').forEach(btn => btn.classList.remove('active'));
+            elemento.classList.add('active');
+            aplicarFiltrosLocais();
+        }
+
+        // Filtro por faixa de preço
+        function filtrarPorPreco(faixa, elemento) {
+            filtroPrecoAtual = faixa;
+            document.querySelectorAll('.filters-row:last-child .pill-btn').forEach(btn => btn.classList.remove('active'));
+            elemento.classList.add('active');
+            aplicarFiltrosLocais();
+        }
+
+        // Ordenação
+        function ordenarViagens(criterio) {
+            ordenacaoAtual = criterio;
+            aplicarFiltrosLocais();
+        }
+
+        // ==========================================================
+        // MAPA INTERATIVO DE ROTAS E VIAGENS (PONTO A -> PONTO B)
+        // ==========================================================
+
+        const CIDADES_INFO = {
+            'joao pessoa': { nome: 'João Pessoa - PB', coords: [-7.1195, -34.8450] },
+            'campina grande': { nome: 'Campina Grande - PB', coords: [-7.2307, -35.8817] },
+            'patos': { nome: 'Patos - PB', coords: [-7.0253, -37.2800] },
+            'sousa': { nome: 'Sousa - PB', coords: [-6.7614, -38.2319] },
+            'cajazeiras': { nome: 'Cajazeiras - PB', coords: [-6.8897, -38.5614] },
+            'guarabira': { nome: 'Guarabira - PB', coords: [-6.8544, -35.4900] },
+            'recife': { nome: 'Recife - PE', coords: [-8.0476, -34.8770] },
+            'caruaru': { nome: 'Caruaru - PE', coords: [-8.2845, -35.9699] },
+            'petrolina': { nome: 'Petrolina - PE', coords: [-9.3891, -40.5027] },
+            'natal': { nome: 'Natal - RN', coords: [-5.7793, -35.2009] },
+            'pipa': { nome: 'Pipa - RN', coords: [-6.2286, -35.0458] },
+            'praia de pipa': { nome: 'Pipa - RN', coords: [-6.2286, -35.0458] },
+            'mossoro': { nome: 'Mossoró - RN', coords: [-5.1875, -37.3442] },
+            'fortaleza': { nome: 'Fortaleza - CE', coords: [-3.7319, -38.5267] },
+            'juazeiro do norte': { nome: 'Juazeiro do Norte - CE', coords: [-7.2131, -39.3153] },
+            'maceio': { nome: 'Maceió - AL', coords: [-9.6498, -35.7089] },
+            'maragogi': { nome: 'Maragogi - AL', coords: [-9.0122, -35.2225] },
+            'salvador': { nome: 'Salvador - BA', coords: [-12.9714, -38.5014] },
+            'feira de santana': { nome: 'Feira de Santana - BA', coords: [-12.2664, -38.9663] }
+        };
+
+        const ROTAS_PADRAO_MAPA = [
+            { origem: 'João Pessoa - PB', destino: 'Campina Grande - PB', horarios: 2, menorPreco: 32.00, duracao: '1h 40m' },
+            { origem: 'Campina Grande - PB', destino: 'João Pessoa - PB', horarios: 2, menorPreco: 38.50, duracao: '1h 40m' },
+            { origem: 'João Pessoa - PB', destino: 'Recife - PE', horarios: 1, menorPreco: 58.00, duracao: '2h 15m' },
+            { origem: 'Recife - PE', destino: 'João Pessoa - PB', horarios: 1, menorPreco: 46.00, duracao: '2h 10m' },
+            { origem: 'João Pessoa - PB', destino: 'Natal - RN', horarios: 1, menorPreco: 55.00, duracao: '2h 50m' },
+            { origem: 'Natal - RN', destino: 'João Pessoa - PB', horarios: 1, menorPreco: 59.00, duracao: '2h 50m' },
+            { origem: 'Campina Grande - PB', destino: 'Patos - PB', horarios: 1, menorPreco: 42.00, duracao: '2h 30m' },
+            { origem: 'João Pessoa - PB', destino: 'Patos - PB', horarios: 1, menorPreco: 68.00, duracao: '4h 20m' },
+            { origem: 'João Pessoa - PB', destino: 'Sousa - PB', horarios: 1, menorPreco: 89.00, duracao: '6h 15m' },
+            { origem: 'Sousa - PB', destino: 'Cajazeiras - PB', horarios: 1, menorPreco: 18.00, duracao: '0h 45m' },
+            { origem: 'João Pessoa - PB', destino: 'Guarabira - PB', horarios: 1, menorPreco: 26.50, duracao: '1h 50m' },
+            { origem: 'Campina Grande - PB', destino: 'Caruaru - PE', horarios: 1, menorPreco: 35.00, duracao: '2h 00m' },
+            { origem: 'Recife - PE', destino: 'Caruaru - PE', horarios: 1, menorPreco: 39.00, duracao: '2h 15m' },
+            { origem: 'Recife - PE', destino: 'Petrolina - PE', horarios: 1, menorPreco: 135.00, duracao: '9h 30m' },
+            { origem: 'Natal - RN', destino: 'Mossoró - RN', horarios: 1, menorPreco: 62.00, duracao: '4h 15m' },
+            { origem: 'Natal - RN', destino: 'Pipa - RN', horarios: 1, menorPreco: 28.00, duracao: '1h 45m' },
+            { origem: 'João Pessoa - PB', destino: 'Fortaleza - CE', horarios: 1, menorPreco: 145.00, duracao: '9h 00m' },
+            { origem: 'Juazeiro do Norte - CE', destino: 'Campina Grande - PB', horarios: 1, menorPreco: 92.00, duracao: '6h 30m' },
+            { origem: 'Recife - PE', destino: 'Maceió - AL', horarios: 1, menorPreco: 58.00, duracao: '4h 00m' },
+            { origem: 'Maceió - AL', destino: 'Maragogi - AL', horarios: 1, menorPreco: 36.00, duracao: '2h 20m' },
+            { origem: 'Recife - PE', destino: 'Salvador - BA', horarios: 1, menorPreco: 175.00, duracao: '12h 00m' },
+            { origem: 'Salvador - BA', destino: 'Feira de Santana - BA', horarios: 1, menorPreco: 33.00, duracao: '1h 50m' }
+        ];
+
+        const mapasAtivos = {};
+        const cacheCoords = {};
+        let rotasAgrupadasMapa = [...ROTAS_PADRAO_MAPA];
+        let rotaPrincipalAtual = { origem: 'João Pessoa - PB', destino: 'Campina Grande - PB' };
+        let modoTodasRotasAtivo = false;
+
+        // Estado da integração oficial com Google Maps
+        let googleMapsApiKeyAtual = '';
+        let googleMapsPronto = false;
+        let googleMapsErroAuth = false;
+        let provedorMapaAtual = 'google_embed'; // 'google_embed' (padrão conectado ao Google Maps) | 'auto' (malha Leaflet)
+
+        function atualizarBotaoStatusGoogleMaps() {
+            const btn = document.getElementById('btnConfigGoogleMaps');
+            if (!btn) return;
+            if (googleMapsPronto && !googleMapsErroAuth) {
+                btn.classList.add('connected');
+                btn.textContent = '🟢 Google Maps Conectado';
+            } else {
+                btn.classList.remove('connected');
+                btn.textContent = '🔑 Conectar Google Maps';
+            }
+        }
+
+        function abrirModalGoogleMapsConfig() {
+            const input = document.getElementById('inputGoogleMapsApiKey');
+            if (input) {
+                input.value = localStorage.getItem('newbus_gmaps_key') || googleMapsApiKeyAtual || '';
+            }
+            document.getElementById('modalGoogleMapsConfig').style.display = 'flex';
+        }
+
+        function fecharModalGoogleMapsConfig() {
+            document.getElementById('modalGoogleMapsConfig').style.display = 'none';
+        }
+
+        function salvarChaveGoogleMaps() {
+            const chave = (document.getElementById('inputGoogleMapsApiKey')?.value || '').trim();
+            if (!chave) {
+                alert('Cole uma chave válida da API do Google Maps ou configure GOOGLE_MAPS_API_KEY no arquivo .env.');
+                return;
+            }
+            localStorage.setItem('newbus_gmaps_key', chave);
+            googleMapsApiKeyAtual = chave;
+            googleMapsErroAuth = false;
+            fecharModalGoogleMapsConfig();
+            carregarSdkGoogleMaps(chave);
+        }
+
+        function removerChaveGoogleMaps() {
+            localStorage.removeItem('newbus_gmaps_key');
+            googleMapsApiKeyAtual = '';
+            googleMapsPronto = false;
+            googleMapsErroAuth = false;
+            const input = document.getElementById('inputGoogleMapsApiKey');
+            if (input) input.value = '';
+            atualizarBotaoStatusGoogleMaps();
+            fecharModalGoogleMapsConfig();
+            reRenderizarMapaPrincipalAtual();
+        }
+
+        function alterarModoProvedorMapa(modo) {
+            provedorMapaAtual = modo;
+            document.getElementById('btnModoAuto')?.classList.toggle('active', modo === 'auto');
+            document.getElementById('btnModoGoogleEmbed')?.classList.toggle('active', modo === 'google_embed');
+            reRenderizarMapaPrincipalAtual();
+        }
+
+        function reRenderizarMapaPrincipalAtual() {
+            if (modoTodasRotasAtivo) {
+                mostrarTodasRotasNoMapa();
+            } else {
+                atualizarMapaPrincipal(rotaPrincipalAtual.origem, rotaPrincipalAtual.destino);
+            }
+        }
+
+        window.gm_authFailure = function () {
+            googleMapsErroAuth = true;
+            googleMapsPronto = false;
+            atualizarBotaoStatusGoogleMaps();
+            alert('A chave do Google Maps foi rejeitada pelo Google Cloud (verifique se Maps JavaScript API e Directions API estão ativadas e se o faturamento/restrição de domínio está correto). O sistema voltou automaticamente para o mapa de rotas alternativo.');
+            reRenderizarMapaPrincipalAtual();
+        };
+
+        window.__onGoogleMapsLoaded = function () {
+            if (window.google && window.google.maps && !googleMapsErroAuth) {
+                googleMapsPronto = true;
+                provedorMapaAtual = 'google_embed';
+                document.getElementById('btnModoGoogleEmbed')?.classList.add('active');
+                document.getElementById('btnModoAuto')?.classList.remove('active');
+                atualizarBotaoStatusGoogleMaps();
+                reRenderizarMapaPrincipalAtual();
+            }
+        };
+
+        function carregarSdkGoogleMaps(apiKey) {
+            if (!apiKey) return;
+            if (window.google && window.google.maps && !googleMapsErroAuth) {
+                window.__onGoogleMapsLoaded();
+                return;
+            }
+            const antigo = document.getElementById('googleMapsSdkScript');
+            if (antigo) antigo.remove();
+
+            const script = document.createElement('script');
+            script.id = 'googleMapsSdkScript';
+            script.async = true;
+            script.defer = true;
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=pt-BR&region=BR&callback=__onGoogleMapsLoaded`;
+            script.onerror = () => {
+                googleMapsPronto = false;
+                atualizarBotaoStatusGoogleMaps();
+            };
+            document.head.appendChild(script);
+        }
+
+        async function inicializarGoogleMaps() {
+            let apiKey = (localStorage.getItem('newbus_gmaps_key') || '').trim();
+            if (!apiKey) {
+                try {
+                    const resp = await fetch(`${API_BASE}/api/config/maps`);
+                    if (resp.ok) {
+                        const cfg = await resp.json();
+                        if (cfg.googleMapsApiKey) apiKey = cfg.googleMapsApiKey.trim();
+                    }
+                } catch (_) {}
+            }
+            if (apiKey) {
+                googleMapsApiKeyAtual = apiKey;
+                carregarSdkGoogleMaps(apiKey);
+            }
+            atualizarBotaoStatusGoogleMaps();
+        }
+
+        function extrairNomeCidadeLimpo(nome) {
+            return String(nome || '').split(/\s*[-,]\s*[A-Z]{2}\b/i)[0].trim();
+        }
+
+        function normalizarChaveCidade(nome) {
+            return extrairNomeCidadeLimpo(nome)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function gerarUrlGoogleMapsDirecoes(origem, destino) {
+            return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origem + ', Brasil')}&destination=${encodeURIComponent(destino + ', Brasil')}&travelmode=driving`;
+        }
+
+        async function obterCoordenadasCidade(nome) {
+            const chave = normalizarChaveCidade(nome);
+            if (CIDADES_INFO[chave]) return CIDADES_INFO[chave].coords;
+            if (cacheCoords[chave]) return cacheCoords[chave];
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(nome + ', Brasil')}`;
+                const resp = await fetch(url);
+                const dados = await resp.json();
+                if (Array.isArray(dados) && dados.length > 0) {
+                    const coord = [parseFloat(dados[0].lat), parseFloat(dados[0].lon)];
+                    cacheCoords[chave] = coord;
+                    return coord;
+                }
+            } catch (err) {
+                console.warn('Falha ao geocodificar cidade:', nome, err);
+            }
+            return null;
+        }
+
+        function destruirMapa(canvasId) {
+            if (mapasAtivos[canvasId]) {
+                try {
+                    mapasAtivos[canvasId].remove();
+                } catch (_) {}
+                delete mapasAtivos[canvasId];
+            }
+        }
+
+        function criarMarcadorRota(classe, simbolo) {
+            return L.divIcon({
+                className: '',
+                html: `<div class="map-pin-badge ${classe}">${simbolo}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14],
+                popupAnchor: [0, -14]
+            });
+        }
+
+        function formatarDuracaoSegundos(segundos) {
+            const totalMin = Math.max(1, Math.round(segundos / 60));
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min`;
+        }
+
+        function calcularDistanciaKm(coordA, coordB) {
+            const toRad = (v) => (v * Math.PI) / 180;
+            const R = 6371;
+            const dLat = toRad(coordB[0] - coordA[0]);
+            const dLon = toRad(coordB[1] - coordA[1]);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(coordA[0])) * Math.cos(toRad(coordB[0])) * Math.sin(dLon / 2) ** 2;
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function gerarCurvaSuave(coordA, coordB, passos = 24) {
+            const midLat = (coordA[0] + coordB[0]) / 2;
+            const midLng = (coordA[1] + coordB[1]) / 2;
+            const dLat = coordB[0] - coordA[0];
+            const dLng = coordB[1] - coordA[1];
+            const ctrlLat = midLat - dLng * 0.12;
+            const ctrlLng = midLng + dLat * 0.12;
+
+            const pontos = [];
+            for (let i = 0; i <= passos; i++) {
+                const t = i / passos;
+                const inv = 1 - t;
+                const lat = inv * inv * coordA[0] + 2 * inv * t * ctrlLat + t * t * coordB[0];
+                const lng = inv * inv * coordA[1] + 2 * inv * t * ctrlLng + t * t * coordB[1];
+                pontos.push([lat, lng]);
+            }
+            return pontos;
+        }
+
+        function criarTileLayerComFallback(map, canvasId) {
+            let usouFallbackOsm = false;
+            const tilePrincipal = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
+            });
+            tilePrincipal.on('tileerror', () => {
+                if (!usouFallbackOsm && mapasAtivos[canvasId] === map) {
+                    usouFallbackOsm = true;
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 18,
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(map);
+                }
+            });
+            tilePrincipal.addTo(map);
+        }
+
+        // Mapa SVG embutido caso o CDN externo do Leaflet não carregue
+        function renderizarMapaSvgFallback(container, coordA, coordB, origem, destino, todosTrechos = null) {
+            const w = 680;
+            const h = 360;
+            const minLat = -13.8, maxLat = -3.0;
+            const minLng = -41.5, maxLng = -34.0;
+            const proj = ([lat, lng]) => [
+                ((lng - minLng) / (maxLng - minLng)) * (w - 90) + 45,
+                ((maxLat - lat) / (maxLat - minLat)) * (h - 70) + 35
+            ];
+
+            let linesSvg = '';
+            if (Array.isArray(todosTrechos)) {
+                todosTrechos.forEach(r => {
+                    const cA = CIDADES_INFO[normalizarChaveCidade(r.origem)]?.coords;
+                    const cB = CIDADES_INFO[normalizarChaveCidade(r.destino)]?.coords;
+                    if (!cA || !cB) return;
+                    const [x1, y1] = proj(cA);
+                    const [x2, y2] = proj(cB);
+                    linesSvg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a73e8" stroke-width="2" stroke-opacity="0.55" />`;
+                });
+                Object.values(CIDADES_INFO).forEach(c => {
+                    const [x, y] = proj(c.coords);
+                    const nomeCurto = extrairNomeCidadeLimpo(c.nome);
+                    linesSvg += `<circle cx="${x}" cy="${y}" r="4.5" fill="#1b3b6f" stroke="#fff" stroke-width="1.5" />`;
+                    linesSvg += `<text x="${x + 7}" y="${y + 3}" font-size="10" fill="#1e293b" font-weight="600">${nomeCurto}</text>`;
+                });
+            } else if (coordA && coordB) {
+                const [x1, y1] = proj(coordA);
+                const [x2, y2] = proj(coordB);
+                const cx = (x1 + x2) / 2 - (y2 - y1) * 0.14;
+                const cy = (y1 + y2) / 2 + (x2 - x1) * 0.14;
+                linesSvg += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#1a73e8" stroke-width="4" stroke-linecap="round" />`;
+                linesSvg += `<circle cx="${x1}" cy="${y1}" r="9" fill="#15803d" stroke="#fff" stroke-width="2" />`;
+                linesSvg += `<text x="${x1}" y="${y1 - 15}" font-size="11" fill="#15803d" text-anchor="middle" font-weight="700">${extrairNomeCidadeLimpo(origem)}</text>`;
+                linesSvg += `<circle cx="${x2}" cy="${y2}" r="9" fill="#dc2626" stroke="#fff" stroke-width="2" />`;
+                linesSvg += `<text x="${x2}" y="${y2 - 15}" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="700">${extrairNomeCidadeLimpo(destino)}</text>`;
+            }
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${w} ${h}" class="svg-fallback-map" xmlns="http://www.w3.org/2000/svg">
+                    <text x="16" y="22" font-size="11" fill="#0369a1" font-weight="700">Malha Rodoviária NEWBUS • Nordeste</text>
+                    ${linesSvg}
+                </svg>
+            `;
+        }
+
+        function renderizarGoogleMapsEmbed(container, origem, destino, infoEl) {
+            const saddr = encodeURIComponent(`${origem}, Brasil`);
+            const daddr = encodeURIComponent(`${destino}, Brasil`);
+            container.innerHTML = `<iframe src="https://maps.google.com/maps?saddr=${saddr}&daddr=${daddr}&dirflg=d&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>`;
+            if (infoEl) infoEl.textContent = '🗺️ Google Maps';
+        }
+
+        function renderizarGoogleMapsRota(container, coordA, coordB, origem, destino, infoEl, paddingPx = 45) {
+            container.innerHTML = '';
+            const centroInicial = coordA && coordB
+                ? { lat: (coordA[0] + coordB[0]) / 2, lng: (coordA[1] + coordB[1]) / 2 }
+                : { lat: -8.0, lng: -36.5 };
+
+            const gmap = new google.maps.Map(container, {
+                center: centroInicial,
+                zoom: 7,
+                mapTypeControl: true,
+                streetViewControl: false,
+                fullscreenControl: true
+            });
+
+            const originParam = coordA ? { lat: coordA[0], lng: coordA[1] } : `${origem}, Brasil`;
+            const destParam = coordB ? { lat: coordB[0], lng: coordB[1] } : `${destino}, Brasil`;
+
+            const directionsService = new google.maps.DirectionsService();
+            const directionsRenderer = new google.maps.DirectionsRenderer({
+                map: gmap,
+                polylineOptions: {
+                    strokeColor: '#1a73e8',
+                    strokeWeight: 5,
+                    strokeOpacity: 0.9
+                }
+            });
+
+            directionsService.route(
+                {
+                    origin: originParam,
+                    destination: destParam,
+                    travelMode: google.maps.TravelMode.DRIVING
+                },
+                (result, status) => {
+                    if (status === 'OK' && result) {
+                        directionsRenderer.setDirections(result);
+                        const leg = result.routes?.[0]?.legs?.[0];
+                        if (infoEl && leg) {
+                            infoEl.textContent = `🛣️ ${leg.distance?.text || ''} • ⏱️ ${leg.duration?.text || ''}`;
+                        }
+                    } else if (coordA && coordB) {
+                        // Fallback no próprio Google Maps caso a Directions API não esteja habilitada na chave
+                        const bounds = new google.maps.LatLngBounds();
+                        const pA = new google.maps.LatLng(coordA[0], coordA[1]);
+                        const pB = new google.maps.LatLng(coordB[0], coordB[1]);
+                        bounds.extend(pA);
+                        bounds.extend(pB);
+
+                        new google.maps.Marker({ position: pA, map: gmap, title: `Origem: ${origem}` });
+                        new google.maps.Marker({ position: pB, map: gmap, title: `Destino: ${destino}` });
+                        new google.maps.Polyline({
+                            path: [pA, pB],
+                            map: gmap,
+                            strokeColor: '#1a73e8',
+                            strokeWeight: 4
+                        });
+                        gmap.fitBounds(bounds, paddingPx);
+
+                        if (infoEl) {
+                            const distKm = Math.round(calcularDistanciaKm(coordA, coordB) * 1.22);
+                            infoEl.textContent = `🛣️ ~${distKm} km (Google Maps)`;
+                        }
+                    }
+                }
+            );
+        }
+
+        function renderizarGoogleMapsTodasRotas(container, infoEl) {
+            container.innerHTML = '';
+            const gmap = new google.maps.Map(container, {
+                center: { lat: -8.2, lng: -36.8 },
+                zoom: 6,
+                mapTypeControl: true,
+                streetViewControl: false,
+                fullscreenControl: true
+            });
+
+            const boundsTodos = new google.maps.LatLngBounds();
+            const cidadesPlotadas = new Set();
+            const infoWindow = new google.maps.InfoWindow();
+
+            rotasAgrupadasMapa.forEach(rota => {
+                const infoA = CIDADES_INFO[normalizarChaveCidade(rota.origem)];
+                const infoB = CIDADES_INFO[normalizarChaveCidade(rota.destino)];
+                if (!infoA || !infoB) return;
+
+                const pA = { lat: infoA.coords[0], lng: infoA.coords[1] };
+                const pB = { lat: infoB.coords[0], lng: infoB.coords[1] };
+                boundsTodos.extend(pA);
+                boundsTodos.extend(pB);
+
+                const linha = new google.maps.Polyline({
+                    path: [pA, pB],
+                    map: gmap,
+                    strokeColor: '#1a73e8',
+                    strokeOpacity: 0.7,
+                    strokeWeight: 3,
+                    clickable: true
+                });
+
+                linha.addListener('mouseover', () => linha.setOptions({ strokeColor: '#fb8500', strokeWeight: 5, strokeOpacity: 1 }));
+                linha.addListener('mouseout', () => linha.setOptions({ strokeColor: '#1a73e8', strokeWeight: 3, strokeOpacity: 0.7 }));
+                linha.addListener('click', () => atualizarMapaPrincipal(rota.origem, rota.destino));
+
+                [infoA, infoB].forEach(c => {
+                    if (!cidadesPlotadas.has(c.nome)) {
+                        cidadesPlotadas.add(c.nome);
+                        const marker = new google.maps.Marker({
+                            position: { lat: c.coords[0], lng: c.coords[1] },
+                            map: gmap,
+                            title: c.nome
+                        });
+                        marker.addListener('click', () => {
+                            infoWindow.setContent(`<strong>${c.nome}</strong>`);
+                            infoWindow.open(gmap, marker);
+                        });
+                    }
+                });
+            });
+
+            if (!boundsTodos.isEmpty()) {
+                gmap.fitBounds(boundsTodos, 40);
+            }
+            if (infoEl) infoEl.textContent = '🟢 Google Maps • Clique em uma linha';
+        }
+
+        async function renderizarMapaRota(canvasId, origem, destino, opcoes = {}) {
+            const container = document.getElementById(canvasId);
+            if (!container) return;
+
+            const infoEl = opcoes.infoElId ? document.getElementById(opcoes.infoElId) : null;
+            const padding = opcoes.padding || [45, 45];
+            const token = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+            container.dataset.mapToken = token;
+
+            if (infoEl) infoEl.textContent = 'Centralizando trajeto...';
+
+            // Modo Google Maps ativo por padrão: usa SDK oficial se houver chave, ou Embed se não houver chave
+            if (provedorMapaAtual === 'google_embed') {
+                if (googleMapsPronto && !googleMapsErroAuth && window.google && window.google.maps) {
+                    const [coordA, coordB] = await Promise.all([
+                        obterCoordenadasCidade(origem),
+                        obterCoordenadasCidade(destino)
+                    ]);
+                    if (container.dataset.mapToken !== token) return;
+                    destruirMapa(canvasId);
+                    renderizarGoogleMapsRota(container, coordA, coordB, origem, destino, infoEl, padding[0]);
+                    return;
+                }
+                destruirMapa(canvasId);
+                renderizarGoogleMapsEmbed(container, origem, destino, infoEl);
+                return;
+            }
+
+            const [coordA, coordB] = await Promise.all([
+                obterCoordenadasCidade(origem),
+                obterCoordenadasCidade(destino)
+            ]);
+
+            if (container.dataset.mapToken !== token) return;
+
+            if (typeof L === 'undefined' || !coordA || !coordB) {
+                destruirMapa(canvasId);
+                renderizarMapaSvgFallback(container, coordA, coordB, origem, destino);
+                if (infoEl && coordA && coordB) {
+                    const distKm = Math.round(calcularDistanciaKm(coordA, coordB) * 1.22);
+                    infoEl.textContent = `🛣️ ~${distKm} km`;
+                }
+                return;
+            }
+
+            destruirMapa(canvasId);
+            container.innerHTML = '';
+
+            const map = L.map(container, {
+                scrollWheelZoom: false,
+                attributionControl: true
+            });
+            mapasAtivos[canvasId] = map;
+
+            criarTileLayerComFallback(map, canvasId);
+
+            const markerA = L.marker(coordA, { icon: criarMarcadorRota('pin-a', '●') })
+                .addTo(map)
+                .bindPopup(`<strong>🟢 Origem:</strong><br>${origem}`);
+
+            const markerB = L.marker(coordB, { icon: criarMarcadorRota('pin-b', '●') })
+                .addTo(map)
+                .bindPopup(`<strong>🔴 Destino:</strong><br>${destino}`);
+
+            // Curva inicial imediata para centralização instantânea do trajeto
+            const pontosCurva = gerarCurvaSuave(coordA, coordB);
+            let rotaLayer = L.polyline(pontosCurva, {
+                color: '#1a73e8',
+                weight: 4,
+                opacity: 0.8,
+                dashArray: '8, 6'
+            }).addTo(map);
+
+            let currentBounds = L.latLngBounds([coordA, coordB]).extend(rotaLayer.getBounds());
+            const ajustarCentro = () => {
+                if (mapasAtivos[canvasId] === map && container.offsetWidth > 0 && container.offsetHeight > 0) {
+                    map.invalidateSize(true);
+                    map.fitBounds(currentBounds, { padding, maxZoom: 12, animate: false });
+                }
+            };
+
+            requestAnimationFrame(ajustarCentro);
+            setTimeout(ajustarCentro, 280);
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => ajustarCentro());
+                ro.observe(container);
+                map.once('remove', () => ro.disconnect());
+            }
+
+            const distEstimadaKm = Math.round(calcularDistanciaKm(coordA, coordB) * 1.22);
+            if (infoEl) infoEl.textContent = `🛣️ ~${distEstimadaKm} km`;
+
+            // Busca traçado rodoviário real via OSRM com timeout curto de 3.5s
+            try {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordA[1]},${coordA[0]};${coordB[1]},${coordB[0]}?overview=full&geometries=geojson`;
+                const resp = await fetch(osrmUrl, controller ? { signal: controller.signal } : {});
+                if (timer) clearTimeout(timer);
+
+                const data = await resp.json();
+                if (container.dataset.mapToken !== token || mapasAtivos[canvasId] !== map) return;
+
+                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    const rota = data.routes[0];
+                    const pontos = rota.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+
+                    map.removeLayer(rotaLayer);
+
+                    L.polyline(pontos, {
+                        color: '#0f4c81',
+                        weight: 7,
+                        opacity: 0.35,
+                        lineJoin: 'round'
+                    }).addTo(map);
+
+                    rotaLayer = L.polyline(pontos, {
+                        color: '#1a73e8',
+                        weight: 4.5,
+                        opacity: 0.95,
+                        lineJoin: 'round'
+                    }).addTo(map);
+
+                    currentBounds = rotaLayer.getBounds().extend(coordA).extend(coordB);
+                    ajustarCentro();
+
+                    const km = Math.round(rota.distance / 1000);
+                    const tempo = formatarDuracaoSegundos(rota.duration);
+                    if (infoEl) infoEl.textContent = `🛣️ ~${km} km • ⏱️ ${tempo}`;
+                }
+            } catch (_) {
+                // Mantém a curva suave e a distância estimada se o OSRM estiver lento/indisponível
+            }
+
+            markerA.setZIndexOffset(500);
+            markerB.setZIndexOffset(500);
+        }
+
+        function construirListaRotasDasViagens(viagensLista) {
+            if (!Array.isArray(viagensLista) || viagensLista.length === 0) {
+                rotasAgrupadasMapa = [...ROTAS_PADRAO_MAPA];
+                filtrarListaRotasMapa();
+                return;
+            }
+
+            const mapaRotas = new Map();
+            viagensLista.forEach(v => {
+                const chave = `${v.origem}__${v.destino}`;
+                if (!mapaRotas.has(chave)) {
+                    mapaRotas.set(chave, {
+                        origem: v.origem,
+                        destino: v.destino,
+                        horarios: 1,
+                        menorPreco: v.preco,
+                        duracao: v.duracao || 'Direto'
+                    });
+                } else {
+                    const item = mapaRotas.get(chave);
+                    item.horarios += 1;
+                    if (v.preco < item.menorPreco) item.menorPreco = v.preco;
+                }
+            });
+
+            rotasAgrupadasMapa = Array.from(mapaRotas.values());
+            filtrarListaRotasMapa();
+        }
+
+        function filtrarListaRotasMapa() {
+            const listEl = document.getElementById('mapRoutesList');
+            if (!listEl) return;
+
+            const termo = normalizarChaveCidade(document.getElementById('mapRouteSearch')?.value || '');
+            const filtradas = rotasAgrupadasMapa.filter(r => {
+                if (!termo) return true;
+                const txt = normalizarChaveCidade(`${r.origem} ${r.destino}`);
+                return txt.includes(termo);
+            });
+
+            if (filtradas.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:1.2rem;font-size:0.85rem;">Nenhuma rota encontrada para esta busca.</div>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            filtradas.forEach(rota => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'map-route-item';
+
+                const isAtiva = !modoTodasRotasAtivo &&
+                    normalizarChaveCidade(rota.origem) === normalizarChaveCidade(rotaPrincipalAtual.origem) &&
+                    normalizarChaveCidade(rota.destino) === normalizarChaveCidade(rotaPrincipalAtual.destino);
+
+                if (isAtiva) item.classList.add('active');
+
+                const labelHorarios = rota.horarios === 1 ? '1 horário' : `${rota.horarios} horários`;
+                item.innerHTML = `
+                    <div class="map-route-item-title">${extrairNomeCidadeLimpo(rota.origem)} ➔ ${extrairNomeCidadeLimpo(rota.destino)}</div>
+                    <div class="map-route-item-meta">
+                        <span>⏱️ ${rota.duracao} • ${labelHorarios}</span>
+                        <span class="map-route-item-price">R$ ${rota.menorPreco.toFixed(2)}</span>
+                    </div>
+                `;
+
+                item.onclick = () => {
+                    atualizarMapaPrincipal(rota.origem, rota.destino);
+                };
+
+                listEl.appendChild(item);
+            });
+        }
+
+        // Exibe toda a malha de rotas conectadas no mapa principal
+        function mostrarTodasRotasNoMapa() {
+            const container = document.getElementById('mainRouteMapCanvas');
+            if (!container) return;
+
+            modoTodasRotasAtivo = true;
+            document.getElementById('btnVerTodasRotas')?.classList.add('active');
+            filtrarListaRotasMapa();
+
+            const titleEl = document.getElementById('mainMapCurrentRoute');
+            const infoEl = document.getElementById('mainMapDistanceInfo');
+            const linkEl = document.getElementById('mainMapDirLink');
+
+            if (titleEl) titleEl.textContent = `Todas as Rotas da NEWBUS (${rotasAgrupadasMapa.length} trajetos)`;
+            if (infoEl) infoEl.textContent = '🌐 Clique em uma linha para detalhar';
+            if (linkEl) linkEl.href = 'https://www.google.com/maps/@-8.2,-36.8,6z';
+
+            container.dataset.mapToken = 'all-' + Date.now();
+            destruirMapa('mainRouteMapCanvas');
+
+            if (googleMapsPronto && !googleMapsErroAuth && window.google && window.google.maps) {
+                renderizarGoogleMapsTodasRotas(container, infoEl);
+                return;
+            }
+
+            if (typeof L === 'undefined') {
+                renderizarMapaSvgFallback(container, null, null, '', '', rotasAgrupadasMapa);
+                return;
+            }
+
+            container.innerHTML = '';
+            const map = L.map(container, { scrollWheelZoom: false, attributionControl: true });
+            mapasAtivos['mainRouteMapCanvas'] = map;
+
+            criarTileLayerComFallback(map, 'mainRouteMapCanvas');
+
+            const boundsTodos = L.latLngBounds();
+            const cidadesPlotadas = new Set();
+
+            rotasAgrupadasMapa.forEach(rota => {
+                const infoA = CIDADES_INFO[normalizarChaveCidade(rota.origem)];
+                const infoB = CIDADES_INFO[normalizarChaveCidade(rota.destino)];
+                if (!infoA || !infoB) return;
+
+                boundsTodos.extend(infoA.coords).extend(infoB.coords);
+                const pontos = gerarCurvaSuave(infoA.coords, infoB.coords, 14);
+                const linha = L.polyline(pontos, {
+                    color: '#1a73e8',
+                    weight: 3,
+                    opacity: 0.65
+                }).addTo(map);
+
+                linha.bindTooltip(`${extrairNomeCidadeLimpo(rota.origem)} ➔ ${extrairNomeCidadeLimpo(rota.destino)} (R$ ${rota.menorPreco.toFixed(2)})`, {
+                    sticky: true
+                });
+
+                linha.on('mouseover', () => linha.setStyle({ color: '#fb8500', weight: 5, opacity: 1 }));
+                linha.on('mouseout', () => linha.setStyle({ color: '#1a73e8', weight: 3, opacity: 0.65 }));
+                linha.on('click', () => atualizarMapaPrincipal(rota.origem, rota.destino));
+
+                [infoA, infoB].forEach(c => {
+                    if (!cidadesPlotadas.has(c.nome)) {
+                        cidadesPlotadas.add(c.nome);
+                        L.circleMarker(c.coords, {
+                            radius: 6,
+                            color: '#ffffff',
+                            weight: 2,
+                            fillColor: '#1b3b6f',
+                            fillOpacity: 1
+                        }).addTo(map).bindTooltip(extrairNomeCidadeLimpo(c.nome), { direction: 'top' });
+                    }
+                });
+            });
+
+            const ajustarRede = () => {
+                if (mapasAtivos['mainRouteMapCanvas'] === map && boundsTodos.isValid()) {
+                    map.invalidateSize(true);
+                    map.fitBounds(boundsTodos, { padding: [35, 35], animate: false });
+                }
+            };
+
+            requestAnimationFrame(ajustarRede);
+            setTimeout(ajustarRede, 250);
+        }
+
+        // Ação rápida ao clicar nos cards de rotas populares
+        function aplicarRotaRapida(origem, destino) {
+            document.getElementById('selectOrigem').value = origem;
+            document.getElementById('selectDestino').value = destino;
+
+            atualizarMapaPrincipal(origem, destino);
+            carregarViagens({ origem, destino });
+
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Aplica o filtro de viagens para a rota exibida atualmente no mapa principal
+        function filtrarRotaDoMapaPrincipal() {
+            if (modoTodasRotasAtivo) {
+                document.getElementById('selectOrigem').value = '';
+                document.getElementById('selectDestino').value = '';
+                carregarViagens({});
+                document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            const origemLimpa = extrairNomeCidadeLimpo(rotaPrincipalAtual.origem);
+            const destinoLimpo = extrairNomeCidadeLimpo(rotaPrincipalAtual.destino);
+
+            document.getElementById('selectOrigem').value = origemLimpa;
+            document.getElementById('selectDestino').value = destinoLimpo;
+
+            carregarViagens({ origem: origemLimpa, destino: destinoLimpo });
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Alterna a exibição do mapa do trajeto para cada viagem individual
+        function toggleMapViagem(e, viagemId, origem, destino) {
+            e.stopPropagation();
+            const box = document.getElementById(`map-viagem-${viagemId}`);
+            const btn = e.currentTarget;
+            const canvasId = `canvas-viagem-${viagemId}`;
+            const infoId = `info-viagem-${viagemId}`;
+
+            box.onclick = (ev) => ev.stopPropagation();
+
+            if (box.style.display === 'none' || !box.style.display) {
+                const dirUrl = gerarUrlGoogleMapsDirecoes(origem, destino);
+                box.innerHTML = `
+                    <div id="${canvasId}" class="route-map-canvas"></div>
+                    <div class="route-map-footer">
+                        <span>📍 <strong>${extrairNomeCidadeLimpo(origem)}</strong> ➔ <strong>${extrairNomeCidadeLimpo(destino)}</strong></span>
+                        <span class="route-map-distance" id="${infoId}"></span>
+                        <a href="${dirUrl}" target="_blank" rel="noopener" class="route-map-link">Abrir no Google Maps ↗️</a>
+                    </div>
+                `;
+                box.style.display = 'block';
+                btn.classList.add('active');
+                btn.innerHTML = '✕ Ocultar Mapa';
+
+                renderizarMapaRota(canvasId, origem, destino, {
+                    infoElId: infoId,
+                    padding: [35, 35]
+                });
+            } else {
+                destruirMapa(canvasId);
+                box.innerHTML = '';
+                box.style.display = 'none';
+                btn.classList.remove('active');
+                btn.innerHTML = '🗺️ Ver Trajeto no Google Maps';
+            }
+        }
+
+        // Alterna mapa para cards de rotas populares
+        function toggleMapPopular(e, id, origem, destino) {
+            e.stopPropagation();
+            const box = document.getElementById(id);
+            const btn = e.currentTarget;
+            const canvasId = `canvas-${id}`;
+            const infoId = `info-${id}`;
+
+            box.onclick = (ev) => ev.stopPropagation();
+
+            if (box.style.display === 'none' || !box.style.display) {
+                const dirUrl = gerarUrlGoogleMapsDirecoes(origem, destino);
+                box.innerHTML = `
+                    <div id="${canvasId}" class="route-map-canvas"></div>
+                    <div class="route-map-footer">
+                        <span>🟢 <strong>${extrairNomeCidadeLimpo(origem)}</strong> ➔ 🔴 <strong>${extrairNomeCidadeLimpo(destino)}</strong></span>
+                        <span class="route-map-distance" id="${infoId}"></span>
+                        <a href="${dirUrl}" target="_blank" rel="noopener" class="route-map-link">Google Maps ↗️</a>
+                    </div>
+                `;
+                box.style.display = 'block';
+                btn.classList.add('active');
+                btn.innerHTML = '✕ Fechar Mapa';
+
+                renderizarMapaRota(canvasId, origem, destino, {
+                    infoElId: infoId,
+                    padding: [35, 35]
+                });
+            } else {
+                destruirMapa(canvasId);
+                box.innerHTML = '';
+                box.style.display = 'none';
+                btn.classList.remove('active');
+                btn.innerHTML = '🗺️ Ver Trajeto no Mapa';
+            }
+        }
+
+        // Atualiza o visualizador principal de mapa da página
+        function atualizarMapaPrincipal(origem, destino) {
+            modoTodasRotasAtivo = false;
+            document.getElementById('btnVerTodasRotas')?.classList.remove('active');
+
+            const chaveA = normalizarChaveCidade(origem);
+            const chaveB = normalizarChaveCidade(destino);
+            const nomeA = CIDADES_INFO[chaveA]?.nome || origem;
+            const nomeB = CIDADES_INFO[chaveB]?.nome || destino;
+
+            rotaPrincipalAtual = { origem: nomeA, destino: nomeB };
+
+            const titleEl = document.getElementById('mainMapCurrentRoute');
+            const linkEl = document.getElementById('mainMapDirLink');
+
+            if (titleEl) {
+                titleEl.textContent = `${nomeA} ➔ ${nomeB}`;
+            }
+            if (linkEl) {
+                linkEl.href = gerarUrlGoogleMapsDirecoes(nomeA, nomeB);
+            }
+
+            filtrarListaRotasMapa();
+
+            renderizarMapaRota('mainRouteMapCanvas', nomeA, nomeB, {
+                infoElId: 'mainMapDistanceInfo',
+                padding: [55, 55]
+            });
+        }
+
+        // Executar busca do formulário principal
+        function executarBusca(e) {
+            e.preventDefault();
+            const origem = document.getElementById('selectOrigem').value;
+            const destino = document.getElementById('selectDestino').value;
+            const data = document.getElementById('campoData').value;
+
+            if (origem && destino) {
+                atualizarMapaPrincipal(origem, destino);
+            }
+
+            carregarViagens({ origem, destino, data });
+
+            document.getElementById('listaViagens').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================================
+        // FLUXO DE CHECKOUT E FORMAS DE PAGAMENTO
+        // ==========================================================
+
+        function abrirModalCheckout(viagemId) {
+            viagemSelecionada = todasViagens.find(v => v.id === viagemId);
+            if (!viagemSelecionada) return;
+
+            document.getElementById('modalTripRoute').textContent = `${viagemSelecionada.origem} ➔ ${viagemSelecionada.destino}`;
+            document.getElementById('modalTripCompany').textContent = viagemSelecionada.empresa;
+            document.getElementById('modalTripDate').textContent = viagemSelecionada.data;
+            document.getElementById('modalTripTime').textContent = viagemSelecionada.horario;
+            document.getElementById('modalTripType').textContent = viagemSelecionada.tipo || 'Convencional';
+            document.getElementById('modalTripPrice').textContent = `R$ ${viagemSelecionada.preco.toFixed(2)}`;
+
+            const valorPix = (viagemSelecionada.preco * 0.95).toFixed(2);
+            document.getElementById('pixValorFinal').textContent = `R$ ${valorPix}`;
+
+            // Preenche dados se o usuário estiver logado
+            const userJson = localStorage.getItem('newbus_user');
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                document.getElementById('passNome').value = user.username || '';
+                document.getElementById('passEmail').value = user.email || '';
+            }
+
+            // Seleciona PIX como padrão
+            selecionarMetodoPagamento('PIX');
+
+            document.getElementById('modalCheckoutBody').style.display = 'block';
+            document.getElementById('modalTicketSuccess').style.display = 'none';
+            document.getElementById('modalCheckout').style.display = 'flex';
+        }
+
+        function fecharModalCheckout() {
+            document.getElementById('modalCheckout').style.display = 'none';
+        }
+
+        function selecionarMetodoPagamento(metodo) {
+            metodoPagamentoAtual = metodo;
+
+            const tabPix = document.getElementById('tabBtnPix');
+            const tabCartao = document.getElementById('tabBtnCartao');
+            const tabBoleto = document.getElementById('tabBtnBoleto');
+
+            const panelPix = document.getElementById('panelPix');
+            const panelCartao = document.getElementById('panelCartao');
+            const panelBoleto = document.getElementById('panelBoleto');
+
+            [tabPix, tabCartao, tabBoleto].forEach(t => t.classList.remove('active'));
+            [panelPix, panelCartao, panelBoleto].forEach(p => p.classList.remove('active'));
+
+            if (metodo === 'PIX') {
+                tabPix.classList.add('active');
+                panelPix.classList.add('active');
+            } else if (metodo === 'CARTAO') {
+                tabCartao.classList.add('active');
+                panelCartao.classList.add('active');
+            } else if (metodo === 'BOLETO') {
+                tabBoleto.classList.add('active');
+                panelBoleto.classList.add('active');
+            }
+        }
+
+        function copiarChavePix() {
+            const code = document.getElementById('pixCodeText').innerText.trim();
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Código PIX Copia-e-Cola copiado para a sua área de transferência!');
+            }).catch(() => {
+                alert('Código PIX: ' + code);
+            });
+        }
+
+        async function processarReservaEPagamento() {
+            const nome = document.getElementById('passNome').value.trim();
+            const email = document.getElementById('passEmail').value.trim();
+            const cpf = document.getElementById('passCpf').value.trim();
+
+            if (!nome || !email) {
+                alert('Por favor, informe seu nome completo e e-mail.');
+                return;
+            }
+
+            const parcelas = metodoPagamentoAtual === 'CARTAO' 
+                ? document.getElementById('cartaoParcelas').value 
+                : 1;
+
+            const btn = document.getElementById('btnConfirmarPagamento');
+            btn.disabled = true;
+            btn.textContent = 'Processando Pagamento...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/reservas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        viagemId: viagemSelecionada.id,
+                        passageiroNome: nome,
+                        passageiroEmail: email,
+                        passageiroCpf: cpf,
+                        formaPagamento: metodoPagamentoAtual,
+                        parcelas: parcelas
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert('Erro no pagamento: ' + (data.erro || 'Não foi possível concluir'));
+                    btn.disabled = false;
+                    btn.textContent = '✅ Confirmar Pagamento e Emitir Bilhete';
+                    return;
+                }
+
+                // Renderiza o Bilhete Digital de Sucesso
+                const reserva = data.reserva;
+                const ticketBox = document.getElementById('ticketReceiptContent');
+
+                let badgeMetodo = '';
+                if (reserva.formaPagamento === 'PIX') {
+                    badgeMetodo = '💠 PIX (Aprovado Instantaneamente com 5% OFF)';
+                } else if (reserva.formaPagamento === 'CARTAO') {
+                    badgeMetodo = `💳 Cartão de Crédito (${reserva.pagamento.parcelas}x de R$ ${(reserva.valorPago / reserva.pagamento.parcelas).toFixed(2)})`;
+                } else {
+                    badgeMetodo = '📄 Boleto Bancário (Aguardando Compensação Bancária)';
+                }
+
+                ticketBox.innerHTML = `
+                    <div class="ticket-header">
+                        <div>
+                            <span style="font-size: 0.8rem; color: #64748b; display: block;">CÓDIGO DO BILHETE</span>
+                            <span class="ticket-code">${reserva.codigoBilhete}</span>
+                        </div>
+                        <span class="ticket-status-badge">✅ ${reserva.status}</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; font-size: 0.95rem; margin-bottom: 1rem;">
+                        <div>Passageiro: <strong>${reserva.passageiroNome}</strong></div>
+                        <div>Assento: <strong style="color: #1b3b6f; font-size: 1.2rem;">Nº ${reserva.assento}</strong></div>
+                        <div>Origem: <strong>${reserva.origem}</strong></div>
+                        <div>Destino: <strong>${reserva.destino}</strong></div>
+                        <div>Data: <strong>${reserva.data}</strong></div>
+                        <div>Horário: <strong>${reserva.horario}</strong></div>
+                        <div>Empresa: <strong>${reserva.empresa}</strong></div>
+                        <div>Total Pago: <strong style="color: #15803d; font-size: 1.1rem;">R$ ${reserva.valorPago.toFixed(2)}</strong></div>
+                    </div>
+
+                    <div style="background: #ffffff; padding: 0.8rem; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 0.85rem;">
+                        <div>Forma de Pagamento: <strong>${badgeMetodo}</strong></div>
+                        <div style="color: #64748b; margin-top: 0.3rem;">Apresente este bilhete com um documento oficial no momento do embarque.</div>
+                    </div>
+                `;
+
+                // Alterna visualização para o bilhete
+                document.getElementById('modalCheckoutBody').style.display = 'none';
+                document.getElementById('modalTicketSuccess').style.display = 'block';
+
+                // Recarrega as viagens disponíveis para atualizar assentos
+                carregarViagens();
+
+            } catch (err) {
+                console.error('Erro ao efetuar reserva:', err);
+                alert('Erro ao conectar ao servidor. Verifique se o servidor está ativo.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✅ Confirmar Pagamento e Emitir Bilhete';
+            }
+        }
+
+        // ==========================================================
+        // CHATBOT DE ATENDIMENTO AO CLIENTE
+        // ==========================================================
+
+        let chatbotInicializado = false;
+        let chatbotOcupado = false;
+        let historicoChatbot = [];
+        let geminiConfiguradoServidor = false;
+        let geminiModeloAtual = 'gemini-2.5-flash';
+
+        function atualizarBadgeGeminiChatbot() {
+            const btn = document.getElementById('btnConfigGemini');
+            if (!btn) return;
+            const chaveLocal = (localStorage.getItem('newbus_gemini_key') || '').trim();
+            const ativo = geminiConfiguradoServidor || Boolean(chaveLocal);
+            btn.classList.toggle('active', ativo);
+            btn.textContent = ativo ? '✨ Gemini Ativo' : '✨ Ativar Gemini';
+        }
+
+        async function inicializarGemini() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/config/gemini`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    geminiConfiguradoServidor = Boolean(data.configured);
+                    if (data.model) geminiModeloAtual = data.model;
+                }
+            } catch (_) {}
+            atualizarBadgeGeminiChatbot();
+        }
+
+        function abrirModalGeminiConfig() {
+            const input = document.getElementById('inputGeminiApiKey');
+            if (input) {
+                input.value = localStorage.getItem('newbus_gemini_key') || '';
+            }
+            const statusBox = document.getElementById('geminiStatusBox');
+            if (statusBox && geminiConfiguradoServidor) {
+                statusBox.innerHTML = `<strong>✅ Gemini ativo no servidor (${geminiModeloAtual}).</strong><p style="margin-top:0.4rem;">O chatbot já está conectado via <code>GEMINI_API_KEY</code> no backend. Você só precisa preencher abaixo se quiser testar outra chave localmente.</p>`;
+            }
+            document.getElementById('modalGeminiConfig').style.display = 'flex';
+        }
+
+        function fecharModalGeminiConfig() {
+            document.getElementById('modalGeminiConfig').style.display = 'none';
+        }
+
+        function salvarChaveGemini() {
+            const chave = (document.getElementById('inputGeminiApiKey')?.value || '').trim();
+            if (!chave) {
+                alert('Cole uma chave válida do Google AI Studio ou configure GEMINI_API_KEY no arquivo .env.');
+                return;
+            }
+            localStorage.setItem('newbus_gemini_key', chave);
+            atualizarBadgeGeminiChatbot();
+            fecharModalGeminiConfig();
+        }
+
+        function removerChaveGemini() {
+            localStorage.removeItem('newbus_gemini_key');
+            const input = document.getElementById('inputGeminiApiKey');
+            if (input) input.value = '';
+            atualizarBadgeGeminiChatbot();
+            fecharModalGeminiConfig();
+        }
+
+        function obterHoraAtualChat() {
+            const agora = new Date();
+            return agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function enviarBoasVindasChatbot() {
+            const catalogo = todasViagens.length > 0 ? todasViagens.slice(0, 3) : [];
+            adicionarMensagemChatbot(
+                'bot',
+                'Olá! 👋 Bem-vindo à Central de Atendimento NEWBUS.\nPosso consultar rotas, horários, disponibilidade de assentos, preços (com 5% OFF no PIX) e orientações de embarque. Como posso ajudar hoje?',
+                catalogo,
+                ['Ver opções de viagem', 'Viagens mais baratas', 'João Pessoa para Recife', 'Formas de pagamento']
+            );
+        }
+
+        function toggleChatbot() {
+            const win = document.getElementById('chatbotWindow');
+            const fab = document.getElementById('chatbotFab');
+            const aberto = win.style.display === 'flex';
+
+            if (aberto) {
+                win.style.display = 'none';
+                fab.style.display = 'inline-flex';
+            } else {
+                win.style.display = 'flex';
+                fab.style.display = 'none';
+                if (!chatbotInicializado) {
+                    chatbotInicializado = true;
+                    enviarBoasVindasChatbot();
+                }
+                setTimeout(() => document.getElementById('chatbotInput')?.focus(), 80);
+            }
+        }
+
+        function reiniciarChatbot() {
+            const area = document.getElementById('chatbotMessages');
+            if (area) area.innerHTML = '';
+            historicoChatbot = [];
+            chatbotInicializado = true;
+            enviarBoasVindasChatbot();
+        }
+
+        function lidarEnvioChatbot(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatbotInput');
+            const texto = (input.value || '').trim();
+            if (!texto || chatbotOcupado) return;
+            input.value = '';
+            enviarMensagemChatbot(texto);
+        }
+
+        function mostrarDigitandoChatbot() {
+            const area = document.getElementById('chatbotMessages');
+            if (!area || document.getElementById('chatbotTypingRow')) return;
+
+            const row = document.createElement('div');
+            row.id = 'chatbotTypingRow';
+            row.className = 'chat-row bot';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'chat-avatar';
+            avatar.textContent = '🚌';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'chat-bubble-wrap';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-msg bot';
+            bubble.innerHTML = '<div class="chat-typing" aria-label="Digitando"><span></span><span></span><span></span></div>';
+
+            wrap.appendChild(bubble);
+            row.appendChild(avatar);
+            row.appendChild(wrap);
+            area.appendChild(row);
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function removerDigitandoChatbot() {
+            document.getElementById('chatbotTypingRow')?.remove();
+        }
+
+        function gerarRespostaLocalChatbot(mensagem) {
+            const base = todasViagens.length > 0
+                ? todasViagens
+                : ROTAS_PADRAO_MAPA.map((r, i) => ({
+                    id: i + 1,
+                    origem: r.origem,
+                    destino: r.destino,
+                    data: 'Diário',
+                    horario: 'Vários horários',
+                    duracao: r.duracao,
+                    tipo: 'Executivo',
+                    empresa: 'NEWBUS',
+                    preco: r.menorPreco,
+                    assentosDisponiveis: 15
+                }));
+
+            const norm = normalizarChaveCidade(mensagem);
+            if (/bagag|mala|peso|volume|kg/.test(norm)) {
+                return {
+                    resposta: 'Política de Bagagem NEWBUS:\n• Bagageiro inferior: até 30 kg gratuitos.\n• Bagagem de mão: até 5 kg na cabine.',
+                    viagens: [],
+                    sugestoes: ['Embarque e documentos', 'Cancelamento', 'Ver opções de viagem']
+                };
+            }
+
+            if (/embarq|document|rg|cnh|identidade|bilhete/.test(norm)) {
+                return {
+                    resposta: 'Orientações de Embarque:\n• Apresente documento oficial com foto e bilhete digital no celular.\n• Chegue com 30 minutos de antecedência.',
+                    viagens: [],
+                    sugestoes: ['Política de bagagem', 'Formas de pagamento', 'Ver opções de viagem']
+                };
+            }
+
+            if (/cancel|remarc|reembols|troca|estorn/.test(norm)) {
+                return {
+                    resposta: 'Cancelamento e Remarcação:\n• Permitido com até 3 horas de antecedência antes da viagem, com liberação imediata do assento e estorno conforme a forma de pagamento.',
+                    viagens: [],
+                    sugestoes: ['Formas de pagamento', 'Ver opções de viagem']
+                };
+            }
+
+            if (/pagament|pix|cartao|credito|boleto|parcel/.test(norm)) {
+                return {
+                    resposta: 'Formas de Pagamento:\n• 💠 PIX: 5% de desconto automático na hora.\n• 💳 Cartão de Crédito: até 12x.\n• 📄 Boleto Bancário.',
+                    viagens: [],
+                    sugestoes: ['Viagens mais baratas', 'Ver opções de viagem']
+                };
+            }
+
+            const matchOrcamento = norm.match(/(?:ate|menos de|abaixo de|maximo|r\$)\s*(\d+(?:[.,]\d+)?)/);
+            if (matchOrcamento) {
+                const limite = parseFloat(matchOrcamento[1].replace(',', '.'));
+                const baratas = base.filter(v => v.preco <= limite).sort((a, b) => a.preco - b.preco);
+                if (baratas.length > 0) {
+                    return {
+                        resposta: `Encontrei ${baratas.length} viagem(ns) até R$ ${limite.toFixed(2).replace('.', ',')}:`,
+                        viagens: baratas.slice(0, 6),
+                        sugestoes: ['Viagens mais baratas', 'Formas de pagamento']
+                    };
+                }
+            }
+
+            if (/barat|promoc|ofert|econom/.test(norm)) {
+                const top = [...base].sort((a, b) => a.preco - b.preco).slice(0, 6);
+                return {
+                    resposta: 'Confira as passagens mais econômicas disponíveis (com 5% OFF extra no PIX):',
+                    viagens: top,
+                    sugestoes: ['Ver opções de viagem', 'Formas de pagamento']
+                };
+            }
+
+            const porCidade = base.filter(v =>
+                normalizarChaveCidade(v.origem).includes(norm) ||
+                normalizarChaveCidade(v.destino).includes(norm) ||
+                norm.includes(normalizarChaveCidade(v.origem)) ||
+                norm.includes(normalizarChaveCidade(v.destino))
+            );
+
+            if (porCidade.length > 0) {
+                return {
+                    resposta: `Encontrei ${porCidade.length} opção(ões) de viagem para sua busca:`,
+                    viagens: porCidade.slice(0, 6),
+                    sugestoes: ['Viagens mais baratas', 'Formas de pagamento']
+                };
+            }
+
+            return {
+                resposta: `Temos ${base.length} opções de viagem disponíveis em 6 estados do Nordeste. Confira alguns valores:`,
+                viagens: [...base].sort((a, b) => a.preco - b.preco).slice(0, 5),
+                sugestoes: ['Viagens mais baratas', 'Para Recife', 'Formas de pagamento']
+            };
+        }
+
+        function atualizarSugestoesChatbot(sugestoes) {
+            const box = document.getElementById('chatbotSuggestions');
+            if (!box || !Array.isArray(sugestoes) || sugestoes.length === 0) return;
+            box.innerHTML = '';
+            sugestoes.slice(0, 4).forEach(texto => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chat-chip';
+                btn.textContent = texto;
+                btn.onclick = () => enviarMensagemChatbot(texto);
+                box.appendChild(btn);
+            });
+        }
+
+        function adicionarMensagemChatbot(remetente, texto, viagensLista = [], sugestoes = [], opcoes = {}) {
+            const area = document.getElementById('chatbotMessages');
+            if (!area) return;
+
+            if (remetente === 'user' || remetente === 'bot') {
+                historicoChatbot.push({ remetente, texto });
+                if (historicoChatbot.length > 12) historicoChatbot = historicoChatbot.slice(-12);
+            }
+
+            const row = document.createElement('div');
+            row.className = `chat-row ${remetente}`;
+
+            if (remetente === 'bot') {
+                const avatar = document.createElement('div');
+                avatar.className = 'chat-avatar';
+                avatar.textContent = '🚌';
+                row.appendChild(avatar);
+            }
+
+            const wrap = document.createElement('div');
+            wrap.className = 'chat-bubble-wrap';
+
+            const bubble = document.createElement('div');
+            bubble.className = `chat-msg ${remetente}`;
+
+            if (remetente === 'bot' && opcoes.poweredBy === 'gemini') {
+                const aiTag = document.createElement('div');
+                aiTag.className = 'chat-ai-badge';
+                aiTag.textContent = `✨ Gemini AI (${opcoes.model || geminiModeloAtual})`;
+                bubble.appendChild(aiTag);
+            }
+
+            const pTexto = document.createElement('div');
+            pTexto.textContent = texto;
+            bubble.appendChild(pTexto);
+
+            if (remetente === 'bot' && Array.isArray(viagensLista) && viagensLista.length > 0) {
+                const listDiv = document.createElement('div');
+                listDiv.className = 'chat-trips-list';
+
+                viagensLista.forEach(v => {
+                    const card = document.createElement('div');
+                    card.className = 'chat-trip-card';
+
+                    const preco = Number(v.preco || 0);
+                    const precoPix = (preco * 0.95).toFixed(2).replace('.', ',');
+                    const precoFmt = preco.toFixed(2).replace('.', ',');
+                    const vagas = Number(v.assentosDisponiveis ?? 15);
+
+                    const topEl = document.createElement('div');
+                    topEl.className = 'chat-trip-top';
+                    const typeEl = document.createElement('span');
+                    typeEl.className = 'chat-trip-type';
+                    typeEl.textContent = v.tipo || 'Convencional';
+                    const seatsEl = document.createElement('span');
+                    seatsEl.className = vagas <= 8 ? 'chat-trip-seats low' : 'chat-trip-seats';
+                    seatsEl.textContent = vagas <= 8 ? `⚠️ ${vagas} vagas` : `${vagas} vagas`;
+                    topEl.appendChild(typeEl);
+                    topEl.appendChild(seatsEl);
+
+                    const routeEl = document.createElement('div');
+                    routeEl.className = 'chat-trip-route';
+                    routeEl.textContent = `${v.origem} ➔ ${v.destino}`;
+
+                    const metaEl = document.createElement('div');
+                    metaEl.className = 'chat-trip-meta';
+                    metaEl.textContent = `📅 ${v.data} • ⏰ ${v.horario} (${v.duracao || 'Direto'}) • ${v.empresa || 'NEWBUS'}`;
+
+                    const bottomEl = document.createElement('div');
+                    bottomEl.className = 'chat-trip-bottom';
+
+                    const priceWrap = document.createElement('div');
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'chat-trip-price';
+                    priceSpan.textContent = `R$ ${precoFmt}`;
+                    const pixSpan = document.createElement('span');
+                    pixSpan.className = 'chat-trip-pix';
+                    pixSpan.textContent = `💠 R$ ${precoPix} no PIX (5% OFF)`;
+                    priceWrap.appendChild(priceSpan);
+                    priceWrap.appendChild(pixSpan);
+
+                    const actionsWrap = document.createElement('div');
+                    actionsWrap.className = 'chat-trip-actions';
+
+                    const btnMapa = document.createElement('button');
+                    btnMapa.type = 'button';
+                    btnMapa.className = 'chat-btn-map';
+                    btnMapa.textContent = '🗺️ Rota';
+                    btnMapa.onclick = () => {
+                        atualizarMapaPrincipal(v.origem, v.destino);
+                        document.getElementById('mapaViagem')?.scrollIntoView({ behavior: 'smooth' });
+                    };
+
+                    const btnReservar = document.createElement('button');
+                    btnReservar.type = 'button';
+                    btnReservar.className = 'chat-btn-book';
+                    btnReservar.textContent = '🎫 Reservar';
+                    btnReservar.onclick = () => {
+                        if (todasViagens.some(item => item.id === v.id)) {
+                            abrirModalCheckout(v.id);
+                        } else {
+                            aplicarRotaRapida(extrairNomeCidadeLimpo(v.origem), extrairNomeCidadeLimpo(v.destino));
+                        }
+                    };
+
+                    actionsWrap.appendChild(btnMapa);
+                    actionsWrap.appendChild(btnReservar);
+
+                    bottomEl.appendChild(priceWrap);
+                    bottomEl.appendChild(actionsWrap);
+
+                    card.appendChild(topEl);
+                    card.appendChild(routeEl);
+                    card.appendChild(metaEl);
+                    card.appendChild(bottomEl);
+                    listDiv.appendChild(card);
+                });
+
+                bubble.appendChild(listDiv);
+            }
+
+            const timeEl = document.createElement('span');
+            timeEl.className = 'chat-time';
+            timeEl.textContent = obterHoraAtualChat();
+
+            wrap.appendChild(bubble);
+            wrap.appendChild(timeEl);
+            row.appendChild(wrap);
+
+            area.appendChild(row);
+            area.scrollTop = area.scrollHeight;
+
+            if (remetente === 'bot' && Array.isArray(sugestoes) && sugestoes.length > 0) {
+                atualizarSugestoesChatbot(sugestoes);
+            }
+        }
+
+        async function enviarMensagemChatbot(texto) {
+            if (chatbotOcupado) return;
+            chatbotOcupado = true;
+            const historicoAnterior = historicoChatbot.slice(-6);
+            adicionarMensagemChatbot('user', texto);
+            mostrarDigitandoChatbot();
+
+            const chaveLocal = (localStorage.getItem('newbus_gemini_key') || '').trim();
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/chatbot`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mensagem: texto,
+                        historico: historicoAnterior,
+                        ...(chaveLocal ? { apiKey: chaveLocal } : {})
+                    })
+                });
+
+                if (resp.ok) {
+                    const data = await resp.json();
+                    removerDigitandoChatbot();
+                    adicionarMensagemChatbot('bot', data.resposta, data.viagens || [], data.sugestoes || [], {
+                        poweredBy: data.poweredBy,
+                        model: data.model
+                    });
+                    chatbotOcupado = false;
+                    return;
+                }
+            } catch (_) {
+                // Usa resposta local caso o backend esteja indisponível
+            }
+
+            setTimeout(() => {
+                removerDigitandoChatbot();
+                const local = gerarRespostaLocalChatbot(texto);
+                adicionarMensagemChatbot('bot', local.resposta, local.viagens, local.sugestoes);
+                chatbotOcupado = false;
+            }, 220);
+        }
+
+        // Inicializa a página
+        verificarUsuario();
+        construirListaRotasDasViagens([]);
+        carregarLocais();
+        carregarViagens();
+        atualizarMapaPrincipal('João Pessoa - PB', 'Campina Grande - PB');
+        inicializarGoogleMaps();
+        inicializarGemini();
+    </script>
+</body>
+</html>

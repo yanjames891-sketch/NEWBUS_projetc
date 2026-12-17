@@ -1,0 +1,2187 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header & Barra Superior */
+header {
+    background: linear-gradient(135deg, #1b3b6f, #065a82);
+    color: #ffffff;
+    padding: 1.2rem 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.nav-btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.5rem 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-btn:hover {
+    background: #ffffff;
+    color: #1b3b6f;
+}
+
+.nav-btn.primary {
+    background: #ffb703;
+    color: #1e293b;
+    border: none;
+}
+
+.nav-btn.primary:hover {
+    background: #fb8500;
+    color: #fff;
+}
+
+.user-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+/* Container Principal */
+.main-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    flex: 1;
+    width: 100%;
+}
+
+/* Hero Banner */
+.hero-banner {
+    background-color: #1b3b6f;
+    background: linear-gradient(rgba(27, 59, 111, 0.75), rgba(6, 90, 130, 0.75)),
+                url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1200&auto=format&fit=crop&q=80');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.hero-banner h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.8rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-banner p {
+    font-size: 1.2rem;
+    opacity: 0.95;
+    margin-bottom: 1.5rem;
+}
+
+/* Barra de Pesquisa de Viagens */
+.search-box {
+    display: flex;
+    gap: 0.8rem;
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 0.7rem 1rem;
+    font-size: 1rem;
+}
+
+.search-box button {
+    background: #1b3b6f;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.search-box button:hover {
+    background: #065a82;
+}
+
+/* Seção de Listagem de Viagens */
+.section-title {
+    font-size: 1.6rem;
+    color: #1b3b6f;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.6rem;
+}
+
+.trips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 1.8rem;
+    margin-bottom: 3rem;
+    align-items: start;
+}
+
+.trip-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: flex;
+    flex-direction: column;
+}
+
+.trip-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.trip-card:has(.route-map-box[style*="block"]):hover {
+    transform: none;
+}
+
+.trip-card > img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.trip-body {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.trip-route {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.trip-company {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 0.8rem;
+}
+
+.trip-details {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.trip-price-row {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+.trip-price {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #028090;
+}
+
+.btn-reserve {
+    background: #1b3b6f;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-reserve:hover {
+    background: #ffb703;
+    color: #1e293b;
+}
+
+/* Botão e Container do Google Maps nas Rotas */
+.btn-map-toggle {
+    background: #f1f5f9;
+    color: #1b3b6f;
+    border: 1px solid #cbd5e1;
+    padding: 0.45rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0.6rem;
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-map-toggle:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+.btn-map-toggle.active {
+    background: #1b3b6f;
+    color: #ffffff;
+    border-color: #1b3b6f;
+}
+
+.route-map-box {
+    margin-top: 0.8rem;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    animation: mapSlideDown 0.25s ease-out;
+}
+
+@keyframes mapSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.route-map-box iframe,
+.route-map-canvas {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    display: block;
+    z-index: 1;
+}
+
+.route-map-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.8rem;
+}
+
+.route-map-distance {
+    color: #475569;
+    font-weight: 600;
+}
+
+.route-map-link {
+    color: #1a73e8;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.route-map-link:hover {
+    text-decoration: underline;
+}
+
+/* Layout Reconstruído: Painel de Rotas das Viagens + Mapa Interativo */
+.map-explorer-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+    align-items: stretch;
+}
+
+.map-routes-sidebar {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 550px;
+}
+
+.map-sidebar-controls {
+    padding: 0.9rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.btn-show-all-routes {
+    width: 100%;
+    background: #1b3b6f;
+    color: #ffffff;
+    border: none;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-show-all-routes:hover,
+.btn-show-all-routes.active {
+    background: #028090;
+}
+
+.map-ab-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+}
+
+.map-ab-selector select,
+.map-route-search {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    background: #ffffff;
+    color: #1e293b;
+    outline: none;
+}
+
+.map-ab-selector select:focus,
+.map-route-search:focus {
+    border-color: #1b3b6f;
+}
+
+.btn-trace-ab {
+    grid-column: 1 / -1;
+    background: #ffb703;
+    color: #1e293b;
+    border: none;
+    padding: 0.48rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-trace-ab:hover {
+    background: #fb8500;
+    color: #ffffff;
+}
+
+.map-routes-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.map-route-item {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.7rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.map-route-item:hover {
+    border-color: #028090;
+    transform: translateX(2px);
+}
+
+.map-route-item.active {
+    border-color: #1b3b6f;
+    background: #eff6ff;
+    box-shadow: 0 2px 8px rgba(27, 59, 111, 0.12);
+}
+
+.map-route-item-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+}
+
+.map-route-item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    font-size: 0.76rem;
+    color: #64748b;
+}
+
+.map-route-item-price {
+    color: #028090;
+    font-weight: 800;
+}
+
+/* Grande Visualizador de Mapa na Seção de Mapa de Viagem */
+.interactive-main-map {
+    margin: 0;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+}
+
+.main-map-header {
+    background: linear-gradient(135deg, #1b3b6f, #065a82);
+    color: white;
+    padding: 0.85rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.main-map-title {
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.main-map-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.btn-filter-from-map {
+    background: #ffb703;
+    color: #1e293b;
+    border: none;
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-filter-from-map:hover {
+    background: #fb8500;
+    color: #ffffff;
+}
+
+.main-map-distance-badge {
+    background: rgba(255, 255, 255, 0.16);
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.btn-gmaps-config {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 0.38rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-gmaps-config:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.btn-gmaps-config.connected {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
+}
+
+.map-provider-switch {
+    display: flex;
+    gap: 0.35rem;
+    background: #e2e8f0;
+    padding: 0.25rem;
+    border-radius: 8px;
+}
+
+.map-provider-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #475569;
+    padding: 0.38rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.map-provider-btn.active {
+    background: #ffffff;
+    color: #1b3b6f;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.gmaps-steps-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 0.85rem;
+    color: #334155;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.gmaps-steps-box ol {
+    padding-left: 1.2rem;
+    margin-top: 0.4rem;
+}
+
+.interactive-main-map iframe,
+.main-route-map-canvas {
+    width: 100%;
+    height: 430px;
+    flex: 1;
+    min-height: 360px;
+    border: 0;
+    display: block;
+    z-index: 1;
+}
+
+.svg-fallback-map {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+    display: block;
+}
+
+@media (max-width: 900px) {
+    .map-explorer-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map-routes-sidebar {
+        max-height: 320px;
+    }
+}
+
+.main-map-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 0.65rem 1rem;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot.dot-a { background: #15803d; }
+.legend-dot.dot-b { background: #dc2626; }
+.legend-line {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    background: #1a73e8;
+    display: inline-block;
+}
+
+/* Marcadores Customizados A e B do Leaflet */
+.map-pin-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.map-pin-badge.pin-a {
+    background: #15803d;
+}
+
+.map-pin-badge.pin-b {
+    background: #dc2626;
+}
+
+.hub-city.active {
+    background: #ffb703;
+    color: #1e293b;
+}
+
+/* Proteção para tiles e controles do Leaflet contra estilos globais */
+.leaflet-container {
+    z-index: 1;
+    background: #e2e8f0;
+}
+
+.leaflet-container img.leaflet-tile,
+.leaflet-container img.leaflet-marker-icon {
+    width: auto;
+    height: auto;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: initial;
+}
+
+/* Telas de Login e Cadastro (Cartões Centrais) */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 1.5rem;
+}
+
+.auth-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 2.2rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.auth-card h2 {
+    color: #1b3b6f;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.auth-card .subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.95rem;
+    margin-bottom: 1.8rem;
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #1b3b6f;
+    box-shadow: 0 0 0 3px rgba(27, 59, 111, 0.1);
+}
+
+.btn-submit {
+    width: 100%;
+    background: #1b3b6f;
+    color: white;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.8rem;
+}
+
+.btn-submit:hover {
+    background: #065a82;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: #1b3b6f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Alertas de Mensagem */
+.alert {
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+    display: none;
+}
+
+.alert.error {
+    display: block;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #f87171;
+}
+
+.alert.success {
+    display: block;
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+/* Rodapé */
+footer {
+    background: #1b3b6f;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: auto;
+    font-size: 0.9rem;
+}
+
+/* Busca Avançada */
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto;
+    gap: 0.8rem;
+    max-width: 950px;
+    margin: 0 auto;
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.search-field {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.search-field label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 0.3rem;
+}
+
+.search-field input,
+.search-field select {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    outline: none;
+    background-color: #fff;
+    color: #1e293b;
+    transition: border-color 0.2s;
+}
+
+.search-field input:focus,
+.search-field select:focus {
+    border-color: #1b3b6f;
+}
+
+.search-form .btn-search {
+    align-self: flex-end;
+    background: #ffb703;
+    color: #1e293b;
+    border: none;
+    padding: 0.75rem 1.8rem;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 44px;
+}
+
+.search-form .btn-search:hover {
+    background: #fb8500;
+    color: white;
+}
+
+/* Painel de Filtros e Ordenação */
+.filters-container {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.filters-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1b3b6f;
+    margin-right: 0.4rem;
+}
+
+.pill-btn {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 0.45rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pill-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.pill-btn.active {
+    background: #1b3b6f;
+    color: #ffffff;
+    border-color: #1b3b6f;
+}
+
+.sort-select {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    background: white;
+    cursor: pointer;
+}
+
+/* Seção de Rotas e Destinos Populares */
+.popular-section {
+    margin-bottom: 3rem;
+}
+
+.popular-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1rem;
+    align-items: start;
+}
+
+.popular-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 1.2rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.popular-card:hover {
+    transform: translateY(-4px);
+    border-color: #ffb703;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+}
+
+.popular-card:has(.route-map-box[style*="block"]):hover {
+    transform: none;
+}
+
+.popular-route {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+}
+
+.popular-meta {
+    font-size: 0.85rem;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+}
+
+.popular-price-badge {
+    align-self: flex-start;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* Explorar Cidades por Estado */
+.explore-locations-section {
+    background: #ffffff;
+    padding: 2.2rem 1.8rem;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.state-filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.state-tab-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    padding: 0.5rem 1.1rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.state-tab-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.state-tab-btn.active {
+    background: #1b3b6f;
+    color: white;
+    border-color: #1b3b6f;
+}
+
+.cities-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.city-badge-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.city-badge-card:hover {
+    transform: translateY(-3px);
+    border-color: #ffb703;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+}
+
+.city-badge-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.3rem;
+}
+
+.city-badge-state {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #028090;
+    text-transform: uppercase;
+}
+
+.city-badge-action {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: #1b3b6f;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Seção Mapa de Viagem e Eixos de Conexão */
+.travel-map-section {
+    background: #ffffff;
+    padding: 2.2rem 1.8rem;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.map-card-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+}
+
+.map-hub {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.hub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.hub-header h3 {
+    color: #1b3b6f;
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+.hub-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.hub-badge.secondary {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.hub-desc {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin-bottom: 1.2rem;
+}
+
+.hub-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    background: #ffffff;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px dashed #cbd5e1;
+}
+
+.hub-city {
+    background: #1b3b6f;
+    color: #ffffff;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.hub-city:hover {
+    background: #ffb703;
+    color: #1e293b;
+}
+
+.hub-arrow {
+    color: #94a3b8;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Tabela de Quadro Geral de Horários */
+.schedule-section {
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.table-responsive {
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+
+.schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.schedule-table th,
+.schedule-table td {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.schedule-table th {
+    background: #f8fafc;
+    color: #1b3b6f;
+    font-weight: 700;
+}
+
+.schedule-table tr:hover {
+    background: #f8fafc;
+}
+
+.schedule-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* Badges e tags dentro dos cards de viagem */
+.card-badges {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.badge-bus-type {
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-low-seats {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.badge-ok-seats {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.trip-duration-tag {
+    font-size: 0.8rem;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+
+/* Seção de Vantagens */
+.features-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+    margin-top: 1rem;
+}
+
+.feature-box {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.feature-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.feature-box h4 {
+    color: #1b3b6f;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.feature-box p {
+    color: #64748b;
+    font-size: 0.20rem;
+    line-height: 1.4;
+}
+
+/* Seção de Formas de Pagamento */
+.payment-showcase-section {
+    background: #ffffff;
+    padding: 2.5rem 1.8rem;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.payment-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.payment-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+}
+
+.payment-card:hover {
+    transform: translateY(-4px);
+    border-color: #1b3b6f;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.payment-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+}
+
+.payment-card-icon {
+    font-size: 2.2rem;
+}
+
+.payment-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1b3b6f;
+}
+
+.payment-card-badge {
+    align-self: flex-start;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+}
+
+.badge-pix {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.badge-card {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-boleto {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.payment-card-desc {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+}
+
+.payment-card-features {
+    list-style: none;
+    font-size: 0.85rem;
+    color: #334155;
+    padding: 0;
+}
+
+.payment-card-features li {
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Modal de Checkout / Pagamento */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+}
+
+.modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    animation: modalFadeIn 0.25s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #1b3b6f, #065a82);
+    color: white;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.8rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+/* Resumo da Viagem no Modal */
+.modal-trip-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.modal-trip-summary h4 {
+    color: #1b3b6f;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.modal-trip-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.modal-price-highlight {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* Abas de Seleção de Pagamento no Modal */
+.payment-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.payment-tab-btn {
+    flex: 1;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 0.65rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.payment-tab-btn:hover {
+    background: #e2e8f0;
+}
+
+.payment-tab-btn.active {
+    background: #1b3b6f;
+    color: white;
+    border-color: #1b3b6f;
+}
+
+.payment-panel {
+    display: none;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.payment-panel.active {
+    display: block;
+}
+
+/* Painel PIX */
+.pix-content {
+    text-align: center;
+}
+
+.pix-badge-promo {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+}
+
+.pix-qr-image {
+    width: 160px;
+    height: 160px;
+    background: white;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin: 0 auto 0.8rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pix-code-box {
+    background: #ffffff;
+    border: 1px dashed #94a3b8;
+    padding: 0.6rem;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    word-break: break-all;
+    margin-bottom: 0.8rem;
+    color: #334155;
+}
+
+.btn-copy-pix {
+    background: #028090;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Painel Cartão */
+.card-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.card-form-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+/* Painel Boleto */
+.boleto-content {
+    text-align: center;
+}
+
+.barcode-simulated {
+    background: white;
+    padding: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 0.95rem;
+    margin: 0.8rem 0;
+    color: #1e293b;
+}
+
+/* Bilhete Digital Gerado com Sucesso */
+.ticket-receipt {
+    background: #f8fafc;
+    border: 2px dashed #1b3b6f;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.ticket-code {
+    font-family: monospace;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #1b3b6f;
+}
+
+.ticket-status-badge {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+/* Responsividade para Telas Menores */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero-banner h1 {
+        font-size: 1.8rem;
+    }
+
+    .hero-banner p {
+        font-size: 1rem;
+    }
+
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form .btn-search {
+        width: 100%;
+    }
+
+    .filters-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* ========================================================== */
+/* CHATBOT FLUTUANTE DE ATENDIMENTO AO CLIENTE                */
+/* ========================================================== */
+.chatbot-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9990;
+    background: linear-gradient(135deg, #1b3b6f, #028090);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    padding: 0.85rem 1.35rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(27, 59, 111, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chatbot-fab:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(27, 59, 111, 0.45);
+}
+
+.chatbot-window {
+    position: fixed;
+    right: 22px;
+    bottom: 84px;
+    width: min(410px, calc(100vw - 24px));
+    height: min(580px, calc(100vh - 104px));
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    border: 1px solid #cbd5e1;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalFadeIn 0.2s ease-out;
+}
+
+.chatbot-header {
+    background: linear-gradient(135deg, #1b3b6f, #065a82);
+    color: #ffffff;
+    padding: 0.9rem 1.05rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.chatbot-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.chatbot-brand-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.chatbot-header-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.chatbot-header-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
+.chatbot-header-sub {
+    font-size: 0.74rem;
+    opacity: 0.95;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.chatbot-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+    display: inline-block;
+}
+
+.chatbot-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.chatbot-icon-btn,
+.chatbot-close-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #ffffff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.chatbot-icon-btn:hover,
+.chatbot-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.chatbot-gemini-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.chatbot-gemini-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.chatbot-gemini-btn.active {
+    background: #dbeafe;
+    color: #1e3a8a;
+    border-color: #93c5fd;
+}
+
+.chat-ai-badge {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    background: linear-gradient(135deg, #eff6ff, #f3e8ff);
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 0.12rem 0.48rem;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.chatbot-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.95rem;
+    background: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.chat-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+}
+
+.chat-row.user {
+    justify-content: flex-end;
+}
+
+.chat-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1b3b6f;
+    color: #ffffff;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.chat-bubble-wrap {
+    max-width: 88%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.chat-row.user .chat-bubble-wrap {
+    align-items: flex-end;
+}
+
+.chat-msg {
+    padding: 0.72rem 0.9rem;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    white-space: pre-line;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.chat-msg.bot {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-msg.user {
+    background: linear-gradient(135deg, #1b3b6f, #065a82);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-time {
+    font-size: 0.68rem;
+    color: #64748b;
+    padding: 0 0.25rem;
+}
+
+.chat-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0.2rem 0.1rem;
+}
+
+.chat-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+    animation: chatBounce 1.1s infinite ease-in-out;
+}
+
+.chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes chatBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+.chat-trips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.65rem;
+}
+
+.chat-trip-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.68rem 0.75rem;
+    font-size: 0.8rem;
+    transition: border-color 0.2s ease;
+}
+
+.chat-trip-card:hover {
+    border-color: #1b3b6f;
+}
+
+.chat-trip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.3rem;
+}
+
+.chat-trip-type {
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 0.14rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.chat-trip-seats {
+    background: #dcfce7;
+    color: #15803d;
+    padding: 0.14rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.chat-trip-seats.low {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.chat-trip-route {
+    font-weight: 800;
+    color: #1b3b6f;
+    font-size: 0.86rem;
+    margin-bottom: 0.2rem;
+}
+
+.chat-trip-meta {
+    color: #475569;
+    margin-bottom: 0.45rem;
+    font-size: 0.76rem;
+}
+
+.chat-trip-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.chat-trip-price {
+    font-weight: 800;
+    color: #028090;
+    font-size: 0.9rem;
+}
+
+.chat-trip-pix {
+    display: block;
+    font-size: 0.71rem;
+    color: #15803d;
+    font-weight: 700;
+}
+
+.chat-trip-actions {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.chat-btn-map {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+    border-radius: 6px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-btn-map:hover {
+    background: #cbd5e1;
+}
+
+.chat-btn-book {
+    background: #ffb703;
+    color: #1e293b;
+    border: none;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.chat-btn-book:hover {
+    background: #fb8500;
+    color: #ffffff;
+}
+
+.chatbot-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.55rem 0.85rem;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chat-chip {
+    background: #eff6ff;
+    color: #1b3b6f;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-chip:hover {
+    background: #1b3b6f;
+    color: #ffffff;
+}
+
+.chatbot-input-bar {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.7rem 0.85rem;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chatbot-input-bar input {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.chatbot-input-bar input:focus {
+    border-color: #1b3b6f;
+}
+
+.chatbot-input-bar button {
+    background: #1b3b6f;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 0.95rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.chatbot-input-bar button:hover {
+    background: #065a82;
+}
